@@ -805,6 +805,32 @@ a {
   color: inherit;
   font-size: 0.9rem;
 }
+/* A list of radio choices (Classic Novel mode): a borderless fieldset like
+ * .leave-reasons, kept out of .field so its labels and inputs aren't
+ * forced to block / full width. */
+.radio-group {
+  border: 0;
+  padding: 0;
+  margin: 0 0 14px;
+}
+.radio-group legend {
+  padding: 0;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+  color: var(--muted);
+}
+.radio-group label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+}
+.radio-group input {
+  flex: none;
+  width: auto;
+  margin: 0.25em 0 0;
+}
 .account-actions__delete {
   margin-top: 28px !important;
 }

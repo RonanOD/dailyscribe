@@ -1379,9 +1379,9 @@ export function DashboardForm({
             </div>
           </div>
 
-          <fieldset className="field">
+          <fieldset className="radio-group">
             <legend>When a reading arrives</legend>
-            <label className="toggle">
+            <label>
               <input
                 type="radio"
                 name="novel-mode"
@@ -1390,7 +1390,7 @@ export function DashboardForm({
               />
               Advance daily: each edition carries the next reading.
             </label>
-            <label className="toggle">
+            <label>
               <input
                 type="radio"
                 name="novel-mode"
