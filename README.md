@@ -17,11 +17,9 @@ Kanji practice, and the write-in crossword.
 
 ## Status
 
-Private beta, **invite-only** (`ALLOW_NEW_SIGNUPS=false`; the Auth.js `signIn`
-callback rejects any address not already in `users`). The public site runs a
-waitlist form; `apps/web/scripts/approve-waitlist.mjs` seeds approved emails into
-`users` in small batches and sends the invite. See the roadmap in
-[`CLAUDE.md`](./CLAUDE.md).
+Live and free, with open sign-ups since November 2026: sign in at
+[my.dailyscribe.ca](https://my.dailyscribe.ca/start) with email, Google or GitHub.
+See the roadmap in [`CLAUDE.md`](./CLAUDE.md).
 
 ## License
 
@@ -34,17 +32,13 @@ modified source available to them too.
 
 ```mermaid
 flowchart TD
-    subgraph signup["Sign-up · invite-only"]
-        WL["Waitlist form<br/>(dailyscribe.ca)"] -->|"POST /api/waitlist"| WLDB[("waitlist")]
-        WLDB --> APV["approve-waitlist.mjs"]
-        APV --> USERS[("users")]
-        APV --> INV(["Resend invite"])
+    subgraph signup["Sign-up"]
         LOGIN["Sign in<br/>(my.dailyscribe.ca)"] -->|"Auth.js v5:<br/>Google · GitHub · magic-link"| USERS
         LOGIN --> CFG[("subscriptions +<br/>userSecrets (AES-256-GCM)")]
     end
 
     subgraph delivery["Daily delivery"]
-        CRON["GitHub Actions<br/>every ~10 min<br/>(daily Vercel Cron fallback)"] -->|"GET /api/cron/dispatch"| DISP["dispatchDue()"]
+        CRON["Cloudflare Worker cron<br/>every 10 min<br/>(GitHub Actions + Vercel Cron fallbacks)"] -->|"GET /api/cron/dispatch"| DISP["dispatchDue()"]
         CFG --> DISP
         DISP --> RUN["runSubscription()<br/>timezone-aware · idempotent per day"]
         RUN --> PLUG["ServicePlugin.run(ctx)"]
@@ -71,7 +65,7 @@ flowchart TD
     classDef ext fill:#f4e9d6,stroke:#b0402e,color:#23201a;
     class CRON,AMZ,GEM ext;
     classDef store fill:#eef1f4,stroke:#5b6470,color:#23201a;
-    class WLDB,USERS,CFG,KP,EVT store;
+    class USERS,CFG,KP,EVT store;
 ```
 
 Every `[( … )]` node is a collection in a single **MongoDB Atlas** database
@@ -79,9 +73,10 @@ Every `[( … )]` node is a collection in a single **MongoDB Atlas** database
 DKIM/SPF/DMARC for the sending domain, the MX record that points inbound mail at
 Resend, and the CNAMEs for both Vercel projects.
 
-There is no job queue and no per-user cron. A GitHub Actions workflow
-(`.github/workflows/dispatch.yml`) polls `GET /api/cron/dispatch` every ~10 minutes,
-with a once-daily Vercel Cron as a fallback. Each subscription carries a delivery
+There is no job queue and no per-user cron. A Cloudflare Worker cron
+(`workers/dispatch-cron`) polls `GET /api/cron/dispatch` every 10 minutes, with a
+GitHub Actions workflow (`.github/workflows/dispatch.yml`) and a once-daily Vercel
+Cron as fallbacks. Each subscription carries a delivery
 time and an IANA timezone, and `dispatchDue()` sends a subscriber's edition on the
 first poll at or past that local time — **exactly once per day**, enforced by a
 `deliveries` marker row keyed by `(userId, service, localDate)`. (Vercel Hobby cron
@@ -105,13 +100,13 @@ pnpm + Turborepo. `pnpm-workspace.yaml` → `apps/*`, `packages/*`.
 - **App:** Next.js 15 (App Router), React 19, TypeScript.
 - **Data:** MongoDB Atlas (free M0). Auth.js MongoDB adapter + app collections.
 - **Auth:** Auth.js (NextAuth v5) — Google, GitHub, and Resend email magic-link,
-  behind an invite-only `signIn` gate.
+  open sign-ups (`ALLOW_NEW_SIGNUPS="true"`; unset, the `signIn` gate is invite-only).
 - **Email:** [Resend](https://resend.com/) — one verified sender
   (`Daily Scribe <my@dailyscribe.ca>`), one app-wide API key, no per-user
   credentials. Handles outbound editions, magic links, invites, and both the
   inbound-mail and delivery-status webhooks.
-- **Scheduling:** a GitHub Actions workflow polls `GET /api/cron/dispatch` (guarded
-  by `CRON_SECRET`) every ~10 min; a daily Vercel Cron is the fallback.
+- **Scheduling:** a Cloudflare Worker cron polls `GET /api/cron/dispatch` (guarded
+  by `CRON_SECRET`) every 10 min; GitHub Actions and a daily Vercel Cron are fallbacks.
 - **PDF:** `@react-pdf/renderer` for every rendered service; `pdf-lib` for stitching
   a digest and drawing its cover/TOC links; `pdfjs-serverless` to read mailed-back
   pages.
@@ -121,8 +116,8 @@ pnpm + Turborepo. `pnpm-workspace.yaml` → `apps/*`, `packages/*`.
 
 ## The pipeline
 
-1. **Dispatch.** A GitHub Actions workflow calls `/api/cron/dispatch` every ~10
-   minutes (a daily Vercel Cron is the fallback). `dispatchDue()` loads every
+1. **Dispatch.** A Cloudflare Worker cron calls `/api/cron/dispatch` every 10
+   minutes (GitHub Actions and a daily Vercel Cron are fallbacks). `dispatchDue()` loads every
    enabled subscription and sends to each subscriber whose chosen delivery time has
    already passed in their own timezone and whose edition hasn't gone out yet today;
    it skips a user's standalone services if they have the Digest enabled.

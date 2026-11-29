@@ -1099,7 +1099,15 @@ export function DashboardForm({
           </h2>
           <p className="hint">
             Connect to your Home Assistant instance using your URL and a Long-Lived Access Token.
-            Credentials are stored encrypted at rest.
+            Credentials are stored encrypted at rest. Your Home Assistant must be reachable from the
+            internet (for example through Nabu Casa); a local address like 192.168.x.x won&apos;t work.
+          </p>
+          <p className="hint">
+            Rather not expose it? Daily Scribe is{" "}
+            <a href="https://github.com/RonanOD/dailyscribe" target="_blank" rel="noopener noreferrer">
+              open source
+            </a>
+            , so you can run your own copy on your network.
           </p>
 
           <div className="field">
@@ -1109,7 +1117,7 @@ export function DashboardForm({
               type="url"
               value={haUrl}
               onChange={(e) => setHaUrl(e.target.value)}
-              placeholder="http://192.168.68.104:8123 or https://your-ha.nabu.casa"
+              placeholder="https://your-ha.ui.nabu.casa"
             />
           </div>
 
