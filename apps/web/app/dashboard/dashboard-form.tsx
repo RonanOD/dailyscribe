@@ -96,6 +96,22 @@ interface FeedsConfig {
   kindleEmail?: string;
 }
 
+interface NovelConfig {
+  bookId?: string;
+  pace?: number;
+  mode?: string;
+  deliveryTime?: string;
+  timezone?: string;
+  kindleEmail?: string;
+}
+
+interface NovelBookOption {
+  id: string;
+  title: string;
+  author: string;
+  readings: number;
+}
+
 interface DndConfig {
   deliveryTime?: string;
   timezone?: string;
@@ -135,6 +151,10 @@ interface Props {
   dnd?: { config: DndConfig; enabled: boolean; status?: string } | null;
   chess?: { config: ChessConfig; enabled: boolean } | null;
   feeds?: { config: FeedsConfig; enabled: boolean } | null;
+  /** `status`: a read-only line on how far along the chosen book is. */
+  novel?: { config: NovelConfig; enabled: boolean; status?: string } | null;
+  /** The book list (server-side catalog), for the picker. */
+  novelBooks?: NovelBookOption[];
   /** Whether "send all enabled services as one PDF" is on. Membership is
    *  implicit — whichever services are enabled elsewhere — so there's no
    *  separate config to pass here. */
@@ -177,6 +197,8 @@ export function DashboardForm({
   dnd,
   chess,
   feeds,
+  novel,
+  novelBooks = [],
   digestEnabled: initialDigestEnabled,
   configured,
   deliveryAlert,
@@ -292,6 +314,13 @@ export function DashboardForm({
     enabled: chess?.enabled ?? false,
   };
 
+  const initialNovel = {
+    bookId: novel?.config.bookId ?? "a-christmas-carol",
+    pace: novel?.config.pace ?? 10,
+    mode: novel?.config.mode ?? "advance",
+    enabled: novel?.enabled ?? false,
+  };
+
   const initialFeeds = {
     feeds: feeds?.config.feeds ?? [],
     maxPerFeed: feeds?.config.maxPerFeed ?? 5,
@@ -367,6 +396,11 @@ export function DashboardForm({
   const [baseDnd, setBaseDnd] = useState(initialDnd);
   const [baseChess, setBaseChess] = useState(initialChess);
   const [baseFeeds, setBaseFeeds] = useState(initialFeeds);
+  const [baseNovel, setBaseNovel] = useState(initialNovel);
+  const [novelBook, setNovelBook] = useState(initialNovel.bookId);
+  const [novelPace, setNovelPace] = useState(initialNovel.pace);
+  const [novelMode, setNovelMode] = useState(initialNovel.mode);
+  const [novelEnabled, setNovelEnabled] = useState(initialNovel.enabled);
   const [baseDigestEnabled, setBaseDigestEnabled] = useState(initialDigestEnabled ?? false);
 
   const [busy, setBusy] = useState<string | null>(null);
@@ -423,6 +457,12 @@ export function DashboardForm({
     feedsMax !== baseFeeds.maxPerFeed ||
     feedsEnabled !== baseFeeds.enabled;
 
+  const isNovelDirty =
+    novelBook !== baseNovel.bookId ||
+    novelPace !== baseNovel.pace ||
+    novelMode !== baseNovel.mode ||
+    novelEnabled !== baseNovel.enabled;
+
   const isDigestDirty = digestEnabled !== baseDigestEnabled;
 
   const isDirty =
@@ -438,6 +478,7 @@ export function DashboardForm({
     isDndDirty ||
     isChessDirty ||
     isFeedsDirty ||
+    isNovelDirty ||
     isDigestDirty;
 
   const tabs: TabDef[] = [
@@ -455,6 +496,7 @@ export function DashboardForm({
     { key: "kanji", ...tabMeta("kanji"), dirty: isKanjiDirty },
     { key: "universal-crossword", ...tabMeta("universal-crossword"), dirty: isCrosswordDirty },
     { key: "dnd", ...tabMeta("dnd"), dirty: isDndDirty },
+    { key: "novel", ...tabMeta("novel"), dirty: isNovelDirty },
     { key: "chess", ...tabMeta("chess"), dirty: isChessDirty },
   ];
 
@@ -638,6 +680,18 @@ export function DashboardForm({
         enabled: feedsEnabled,
       });
 
+      // 10b. Save Classic Novel settings
+      await postJson("/api/subscriptions", {
+        service: "novel",
+        bookId: novelBook,
+        pace: novelPace,
+        mode: novelMode,
+        deliveryTime,
+        timezone: deliveryTz,
+        kindleEmail: kindleEmail.trim(),
+        enabled: novelEnabled,
+      });
+
       // 11. Save Digest setting (bundles whichever services above are enabled).
       //     The server switches it off when none of them are.
       const digestSave = await postJson("/api/subscriptions", {
@@ -689,6 +743,7 @@ export function DashboardForm({
         difficulty: chessDifficulty,
         enabled: chessEnabled,
       });
+      setBaseNovel({ bookId: novelBook, pace: novelPace, mode: novelMode, enabled: novelEnabled });
       setBaseFeeds({
         feeds: customFeeds,
         maxPerFeed: feedsMax,
@@ -1289,6 +1344,85 @@ export function DashboardForm({
           {digestEnabled && (
             <p className="hint">
               Digest is on — this sends your bundled digest, not a standalone Crossword PDF.
+            </p>
+          )}
+        </section>
+      </div>
+
+      {/* Classic Novel Section */}
+      <div hidden={activeTab !== "novel"}>
+        <section className="section">
+          <h2>Classic Novel</h2>
+          <p className="hint">
+            A classic book in short daily readings, from the carefully proofread public-domain editions at
+            Standard Ebooks. Each reading ends at a chapter or a natural break where it can.
+          </p>
+          {novel?.status && <p className="hint">{novel.status}</p>}
+
+          <div className="row">
+            <div className="field" style={{ maxWidth: 420 }}>
+              <label htmlFor="novel-book">Book</label>
+              <select id="novel-book" value={novelBook} onChange={(e) => setNovelBook(e.target.value)}>
+                {novelBooks.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.title} ({b.author}) · {Math.ceil(b.readings / (novelPace === 20 ? 2 : 1))} days
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field" style={{ maxWidth: 200 }}>
+              <label htmlFor="novel-pace">Reading time</label>
+              <select id="novel-pace" value={novelPace} onChange={(e) => setNovelPace(Number(e.target.value))}>
+                <option value={10}>About 10 minutes</option>
+                <option value={20}>About 20 minutes</option>
+              </select>
+            </div>
+          </div>
+
+          <fieldset className="field">
+            <legend>When a reading arrives</legend>
+            <label className="toggle">
+              <input
+                type="radio"
+                name="novel-mode"
+                checked={novelMode === "advance"}
+                onChange={() => setNovelMode("advance")}
+              />
+              Advance daily: each edition carries the next reading.
+            </label>
+            <label className="toggle">
+              <input
+                type="radio"
+                name="novel-mode"
+                checked={novelMode === "repeat"}
+                onChange={() => setNovelMode("repeat")}
+              />
+              Repeat until done: the same reading comes back until you tick Done and mail the page to
+              my@dailyscribe.ca (or tap the link on that page). After 7 days it pauses.
+            </label>
+          </fieldset>
+          <p className="hint">Switching books keeps your place in each one.</p>
+
+          <div className="actions">
+            <label className="toggle">
+              <input
+                type="checkbox"
+                checked={novelEnabled}
+                onChange={(e) => setNovelEnabled(e.target.checked)}
+              />
+              Enabled
+            </label>
+            <button
+              className="link"
+              onClick={() => sendTest("novel", "test-novel")}
+              disabled={busy !== null}
+            >
+              {busy === "test-novel" ? "Sending…" : "Send test now"}
+            </button>
+          </div>
+          {digestEnabled && (
+            <p className="hint">
+              Digest is on — this sends your bundled digest, not a standalone reading.
             </p>
           )}
         </section>

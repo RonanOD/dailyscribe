@@ -13,6 +13,18 @@ const styles = StyleSheet.create({
   itemTitle: { fontSize: 15, fontFamily: "Helvetica-Bold" },
   itemBody: { fontSize: 11, color: "#222222", marginTop: 6, lineHeight: 1.5 },
   itemHowTo: { fontSize: 10, color: "#555555", marginTop: 6 },
+  excerpt: {
+    marginTop: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    border: "0.75pt solid #bbbbbb",
+    backgroundColor: "#f6f4ef",
+  },
+  excerptText: { fontFamily: "Times-Roman", fontSize: 12.5, lineHeight: 1.45, color: "#111111" },
+  excerptCredit: { fontFamily: "Times-Italic", fontSize: 10, color: "#555555", marginTop: 6, textAlign: "right" },
+  aside: { marginTop: 14 },
+  asideTitle: { fontSize: 11.5, fontFamily: "Helvetica-Bold" },
+  asideBody: { fontSize: 10.5, color: "#222222", marginTop: 3, lineHeight: 1.45 },
   link: { color: "#555555", textDecoration: "none" },
   footer: {
     position: "absolute",
@@ -62,7 +74,21 @@ export async function renderAnnouncementPdf(
           <View key={item.title} style={styles.item} wrap={false}>
             <Text style={styles.itemTitle}>{item.title}</Text>
             <Text style={styles.itemBody}>{item.body}</Text>
-            <HowTo text={item.howTo} />
+            {item.excerpt && (
+              <View style={styles.excerpt}>
+                <Text style={styles.excerptText}>{item.excerpt.text}</Text>
+                <Text style={styles.excerptCredit}>{item.excerpt.credit}</Text>
+              </View>
+            )}
+            {item.asides?.map((aside) => (
+              <View key={aside.title} style={styles.aside}>
+                <Text style={styles.asideTitle}>{aside.title}</Text>
+                <Text style={styles.asideBody}>{aside.body}</Text>
+              </View>
+            ))}
+            <View style={{ marginTop: item.asides?.length ? 10 : 0 }}>
+              <HowTo text={item.howTo} />
+            </View>
           </View>
         ))}
         <Text style={styles.footer}>

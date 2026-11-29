@@ -79,6 +79,7 @@ export async function deleteAccount(userId: string, feedback: LeaveFeedback, now
     c.kanjiSubmissions.deleteMany(byUserId),
     c.dndCampaigns.deleteMany(byUserId),
     c.dndSubmissions.deleteMany(byUserId),
+    c.novelProgress.deleteMany(byUserId),
     c.accountFeedback.updateMany(byUserId, { $unset: { userId: "" } }),
     kindleEmails.length > 0 ? c.deliveryEvents.deleteMany({ to: { $in: kindleEmails } }) : null,
     user.email ? c.waitlist.deleteMany({ email: user.email }) : null,

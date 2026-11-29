@@ -21,6 +21,7 @@ const SERVICES: ServiceId[] = [
   "dnd",
   "chess",
   "feeds",
+  "novel",
   "digest",
 ];
 

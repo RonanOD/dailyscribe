@@ -5,12 +5,16 @@ import {
   collections,
   decryptSecret,
   getDndCampaign,
+  getNovelBook,
+  NOVEL_BOOKS,
+  parseNovelConfig,
   isKindleAddress,
   type DndCampaign,
   type BbcNewsConfig,
   type CbcNewsConfig,
   type CustomFeedsConfig,
   type KanjiSubmission,
+  type NovelProgress,
   type RteNewsConfig,
 } from "@dailyscribe/core";
 import { auth, signIn, signOut } from "@/auth";
@@ -123,6 +127,7 @@ export default async function DashboardPage({
   const dndSub = subByService.get("dnd") ?? null;
   const chessSub = subByService.get("chess") ?? null;
   const feedsSub = subByService.get("feeds") ?? null;
+  const novelSub = subByService.get("novel") ?? null;
   const digestSub = subByService.get("digest") ?? null;
   const disabledSub = allSubs.find((s) => s.disabledReason) ?? null;
   const secretDocs = await userSecrets.find({ userId }).toArray();
@@ -137,6 +142,7 @@ export default async function DashboardPage({
     }
   }
 
+  const novelDoc = novelSub ? await (await collections()).novelProgress.findOne({ userId }) : null;
   const dndDoc = dndSub ? await (await collections()).dndCampaigns.findOne({ userId }) : null;
 
   const configured = {
@@ -211,6 +217,8 @@ export default async function DashboardPage({
         crossword={crosswordSub ? { config: crosswordSub.config, enabled: crosswordSub.enabled } : null}
         dnd={dndSub ? { config: dndSub.config, enabled: dndSub.enabled, status: dndStatusLine(dndDoc) } : null}
         chess={chessSub ? { config: chessSub.config, enabled: chessSub.enabled } : null}
+        novel={novelSub ? { config: parseNovelConfig(novelSub.config), enabled: novelSub.enabled, status: novelStatusLine(novelDoc, parseNovelConfig(novelSub.config).bookId) } : null}
+        novelBooks={NOVEL_BOOKS.map((b) => ({ id: b.id, title: b.title, author: b.author, readings: b.readings }))}
         feeds={feedsSub ? { config: feedsSub.config as CustomFeedsConfig, enabled: feedsSub.enabled } : null}
         digestEnabled={digestSub?.enabled ?? false}
         configured={configured}
@@ -297,4 +305,17 @@ function dndStatusLine(doc: DndCampaign | null): string | undefined {
       return `${hero} · ${adventure} · ${room} · HP ${ch.currentHp}/${ch.maxHp} · last move ${last}`;
     }
   }
+}
+
+/** One read-only line for the Novel tab: how far along the chosen book is. */
+function novelStatusLine(doc: NovelProgress | null, bookId: string): string | undefined {
+  const book = getNovelBook(bookId);
+  if (!doc || !book) return undefined;
+  const place = doc.places[bookId];
+  if (doc.last?.bookId === bookId && doc.last.kind === "finished") {
+    return `You finished ${book.title}. Pick your next book above.`;
+  }
+  if (!place || place.index === 0) return `${book.title} starts with your next edition.`;
+  if (place.index >= book.readings) return `${book.title}: the last reading has gone out.`;
+  return `${book.title}: reading ${place.index + 1} of ${book.readings} is next.`;
 }

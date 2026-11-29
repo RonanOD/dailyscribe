@@ -4,6 +4,7 @@ import {
   isKindleAddress,
   parseChessConfig,
   parseFeedsConfig,
+  parseNovelConfig,
   type BbcNewsConfig,
   type CbcNewsConfig,
   type ChessServiceConfig,
@@ -13,6 +14,7 @@ import {
   type DndServiceConfig,
   type HaSummaryConfig,
   type KanjiServiceConfig,
+  type NovelServiceConfig,
   type NytCrosswordConfig,
   type RteNewsConfig,
   type ServiceId,
@@ -147,6 +149,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Add at least one feed to Your Feeds, or switch it off." }, { status: 400 });
     }
     config = { ...base, ...parsed } satisfies CustomFeedsConfig;
+  } else if (service === "novel") {
+    config = { ...base, ...parseNovelConfig(body) } satisfies NovelServiceConfig;
   } else if (service === "digest") {
     config = { ...base } satisfies DigestConfig;
   } else {

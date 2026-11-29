@@ -1,5 +1,6 @@
 import { ObjectId } from "mongodb";
 import { collections } from "./db";
+import { NOVEL_BOOKS } from "./data/novels";
 import type { ServiceId } from "./types";
 
 /**
@@ -23,6 +24,10 @@ export interface AnnouncementItem {
   body: string;
   /** One line on how to turn it on or use it. */
   howTo: string;
+  /** A short passage shown in a box, e.g. the opening of a book. */
+  excerpt?: { text: string; credit: string };
+  /** Short titled notes under the body, e.g. a seasonal idea or a list. */
+  asides?: { title: string; body: string }[];
 }
 
 export interface EditionAnnouncement {
@@ -34,7 +39,60 @@ export interface EditionAnnouncement {
   items: AnnouncementItem[];
 }
 
+/** A sample of the novel catalog, short to long, for the launch page. */
+function shelfLine(): string {
+  const picks = [
+    "the-art-of-war",
+    "dr-jekyll-and-mr-hyde",
+    "a-christmas-carol",
+    "the-great-gatsby",
+    "frankenstein",
+    "pride-and-prejudice",
+    "dracula",
+    "moby-dick",
+  ];
+  const shown = picks.flatMap((id) => NOVEL_BOOKS.filter((b) => b.id === id)).map((b) => `${b.title} ${b.readings}`);
+  return `${shown.join(" \u00B7 ")} \u00B7 and ${NOVEL_BOOKS.length - shown.length} more`;
+}
+
 export const EDITION_ANNOUNCEMENTS: EditionAnnouncement[] = [
+  {
+    // Runs until the last start date that still finishes A Christmas Carol
+    // (11 readings at 10 minutes) on Christmas Eve.
+    id: "2026-12-novel",
+    from: new Date("2026-11-30T00:00:00Z"),
+    until: new Date("2026-12-15T00:00:00Z"),
+    heading: "What's New in Daily Scribe",
+    intro: "A new section, free like everything else.",
+    items: [
+      {
+        service: "novel",
+        title: "A Classic Novel, a Few Pages a Day",
+        body:
+          "Pick a book and each edition carries the next ten or twenty minutes of it, ending at a chapter " +
+          "or a natural pause where it can. Fall behind? Have each reading come back until you tick Done " +
+          "and mail the page back.",
+        excerpt: {
+          text:
+            "Marley was dead, to begin with. There is no doubt whatever about that. The register of his " +
+            "burial was signed by the clergyman, the clerk, the undertaker, and the chief mourner. Scrooge " +
+            "signed it. And Scrooge’s name was good upon ’Change for anything he chose to put his " +
+            "hand to. Old Marley was as dead as a doornail.",
+          credit: "A Christmas Carol, Charles Dickens",
+        },
+        asides: [
+          {
+            title: "Read it by Christmas",
+            body:
+              "A Christmas Carol is 11 readings. Start it by 14 December and the last stave arrives on " +
+              "Christmas Eve.",
+          },
+          { title: "On the shelf (days at 10 minutes)", body: shelfLine() },
+        ],
+        howTo: "Pick a book: my.dailyscribe.ca/dashboard?tab=novel",
+      },
+    ],
+  },
   {
     id: "2026-10-feeds-chess",
     from: new Date("2026-10-27T00:00:00Z"),

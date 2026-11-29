@@ -1,8 +1,8 @@
 dateline: Morning Edition
 hero_heading: Your morning edition, for your Kindle Scribe. Free!
 hero_subheading: Daily Scribe binds the news, your own RSS feeds and Substacks,
-  a fresh write-in crossword, chess puzzles, Kanji practice, and your Home
-  Assistant briefing into one polished PDF and delivers it to your Kindle — or
+  a fresh write-in crossword, chess puzzles, a classic novel ten minutes at a
+  time, Kanji practice, and your Home Assistant briefing into one polished PDF and delivers it to your Kindle — or
   just your inbox — before you've poured your coffee. Write your answers back by
   hand and it marks them. All for free!
 hero_image: /uploads/hero.png
@@ -22,7 +22,8 @@ teasers:
   - kicker: Read
     title: The news, bound like a newspaper.
     body: RTÉ, BBC, and CBC headlines, plus any site with an RSS feed (your local
-      paper, a favourite Substack), curated into one quiet read. No scroll.
+      paper, a favourite Substack), curated into one quiet read. No scroll. Or a
+      classic novel, ten minutes a day.
     anchor: read
   - kicker: Live
     title: Your house, summarized.
@@ -64,7 +65,6 @@ features:
       and every headline links back to the original. Paste a site's homepage and
       Daily Scribe finds its feed for you. On a quiet day, nothing is sent.
     image_alt: Illustration of a page with an RSS feed symbol
-    is_new: true
     note: Up to ten RSS or Atom feeds, checked when you add them.
     kicker: Your Feeds
     title: Your feeds, as a quiet morning paper.
@@ -101,7 +101,6 @@ features:
       pencil in your line, then turn past a spacer page for the solution, with a
       small board after every move so you can learn the notation as you go.
     image_alt: Illustration of a chessboard with a rook
-    is_new: true
     note: Puzzles from the free Lichess puzzle database. No account needed.
     kicker: Strategy
     title: A tactic before breakfast.
@@ -125,14 +124,30 @@ features:
       them like a real newspaper — headlines and bodies you choose by section,
       nothing chasing your attention. Add [your own feeds](#feeds) too, from
       your local paper to the writers you follow on Substack. Prefer fiction to
-      current events? A classic novel will arrive one chapter at a time.
+      current events? Read [a classic novel](#novel), ten minutes a day.
     image_alt: Illustration of a stack of newspaper clippings
-    note: Serialized classic novels, one chapter per edition
+    note: Pick your sections, and how many stories from each.
     kicker: Read
     title: The front page, curated.
-    coming_soon: true
+    coming_soon: false
     id: read
     image: /uploads/feature-read.svg
+  - media_right: false
+    body: Pick a classic, from A Christmas Carol to The Count of Monte Cristo, and
+      each edition carries the next ten or twenty minutes of it, ending at a
+      chapter or a natural pause wherever it can. Fall behind? Have each reading
+      come back until you tick Done and mail the page back. The text is the
+      carefully proofread public-domain edition from Standard Ebooks. [Read the
+      first instalment of A Christmas
+      Carol](/uploads/sample-novel-a-christmas-carol.pdf).
+    image_alt: The first page of A Christmas Carol as Daily Scribe delivers it
+    is_new: true
+    note: 26 books to start, 4 to 179 days long. Your place in each is kept.
+    kicker: Classic Novel
+    title: A great book, a few pages a day.
+    coming_soon: false
+    id: novel
+    image: /uploads/novel.png
   - media_right: false
     body: Daily Scribe checks in with your [Home
       Assistant](https://www.home-assistant.io/) setup overnight and writes it

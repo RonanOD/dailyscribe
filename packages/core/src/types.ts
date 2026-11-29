@@ -68,6 +68,7 @@ export type ServiceId =
   | "dnd"
   | "chess"
   | "feeds"
+  | "novel"
   | "digest";
 
 /** NYT crossword print layouts (ported from the reference repo's CROSSWORD_VERSION). */
@@ -150,6 +151,14 @@ export interface CustomFeedsConfig extends BaseSubscriptionConfig {
   maxPerFeed: number;
 }
 
+/** "Read a classic novel": which book, how long a day, and whether a reading
+ *  repeats until it's marked done (see novel.ts). */
+export interface NovelServiceConfig extends BaseSubscriptionConfig {
+  bookId: string;
+  pace: 10 | 20;
+  mode: "advance" | "repeat";
+}
+
 /** A service that can be bundled into a digest — every real service except the digest itself. */
 export type BundleableServiceId = Exclude<ServiceId, "digest">;
 
@@ -172,6 +181,7 @@ export type SubscriptionConfig =
   | DndServiceConfig
   | ChessServiceConfig
   | CustomFeedsConfig
+  | NovelServiceConfig
   | DigestConfig;
 
 export interface Subscription {

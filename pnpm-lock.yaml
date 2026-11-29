@@ -140,6 +140,9 @@ importers:
       chess.js:
         specifier: ^1.4.0
         version: 1.4.0
+      htmlparser2:
+        specifier: ^8.0.2
+        version: 8.0.2
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
@@ -3312,22 +3315,18 @@ snapshots:
       domelementtype: 2.3.0
       domhandler: 5.0.3
       entities: 4.5.0
-    optional: true
 
-  domelementtype@2.3.0:
-    optional: true
+  domelementtype@2.3.0: {}
 
   domhandler@5.0.3:
     dependencies:
       domelementtype: 2.3.0
-    optional: true
 
   domutils@3.2.2:
     dependencies:
       dom-serializer: 2.0.0
       domelementtype: 2.3.0
       domhandler: 5.0.3
-    optional: true
 
   ecdsa-sig-formatter@1.0.11:
     dependencies:
@@ -3335,8 +3334,7 @@ snapshots:
 
   emoji-regex-xs@1.0.0: {}
 
-  entities@4.5.0:
-    optional: true
+  entities@4.5.0: {}
 
   error-stack-parser-es@1.0.5: {}
 
@@ -3529,7 +3527,6 @@ snapshots:
       domhandler: 5.0.3
       domutils: 3.2.2
       entities: 4.5.0
-    optional: true
 
   https-proxy-agent@7.0.6:
     dependencies:

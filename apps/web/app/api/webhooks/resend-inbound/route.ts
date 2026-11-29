@@ -19,6 +19,7 @@ import { Resend, type AttachmentData, type EmailReceivedEvent } from "resend";
 import { readDndReply } from "@/lib/dnd/dnd-check";
 import { moveExitOptions } from "@/lib/dnd/layout";
 import { extractInboundRefs } from "@/lib/inbound-refs";
+import { handleNovelDone, handleNovelNext } from "@/lib/novel-check";
 
 type ReceivedEmailAttachment = EmailReceivedEvent["data"]["attachments"][number];
 
@@ -499,6 +500,22 @@ export async function POST(req: Request) {
   // while still processing anything that didn't.
   const handled: string[] = [];
   for (const group of refGroups) {
+    if (group.service === "novel" || group.service === "novelnext") {
+      // Checkbox reads, no AI; both are idempotent (a stale or repeated
+      // page changes nothing), so no submission log is kept.
+      const pages = await extractPdfPages(attachmentBytes, group.pageIndices);
+      try {
+        const outcome =
+          group.service === "novel"
+            ? await handleNovelDone(pages, group.token, group.pageIndices.length)
+            : await handleNovelNext(pages, group.token, group.pageIndices.length);
+        console.log(`resend-inbound: ${group.service} (email ${resendEmailId}): ${outcome}`);
+      } catch (err) {
+        console.error(`resend-inbound: ${group.service} read failed:`, err instanceof Error ? err.message : err);
+      }
+      handled.push(group.service);
+      continue;
+    }
     if (group.service !== "kanji" && group.service !== "dnd") {
       console.warn(`resend-inbound: unknown service "${group.service}" (email ${resendEmailId})`);
       continue;

@@ -132,7 +132,17 @@ See `SETUP.md` for environment variables, Atlas/Vercel setup, and end-to-end ver
       daily editions carry only posts from the last ~day and send nothing on a quiet day,
       while "Send test now" ignores that window; headlines + short summaries only, like the
       other news services, never laid-out post HTML, to keep PDFs small; first in the catalog,
-      so it leads the digest's table of contents. CBC/BBC/RTÉ now share its fetch/parse/render code in `apps/web/lib/plugins/news.tsx`) —
+      so it leads the digest's table of contents. CBC/BBC/RTÉ now share its fetch/parse/render code in `apps/web/lib/plugins/news.tsx`),
+      and **Classic Novel** (Dec 2026: 26 public-domain books from Standard Ebooks' CC0 GitHub repos,
+      split by `packages/core/scripts/build-novel-data.mjs` into ~2,500-word, ~10-minute readings lined
+      up with chapters; the catalog is committed as `data/novels.json`, the text lives in the
+      `novelReadings` collection (`--upload`). 10 or 20 minutes a day. "Advance daily" by default;
+      opt-in "repeat until done" resends a reading until the reader ticks Done and mails the page back
+      (`dailyscribe:novel:<token+index>`, pixel-darkness read, no AI) or uses the confirm page at
+      `/novel/done` (a button, since mail scanners open links), and pauses after 7 days of the same
+      reading. A finished book gets a "What's next" page (`dailyscribe:novelnext:`). Rules in
+      `packages/core/src/novel.ts`; the place per book is kept as a word offset too, so a re-split
+      keeps readers where they were) —
       plus a **Digest** pseudo-service (`runner.ts`) that bundles whichever of a user's other
       services are enabled into one PDF/email, with a branded cover + linked table of contents
       page and per-member failure isolation (one service erroring drops just its section, not
@@ -181,7 +191,7 @@ See `SETUP.md` for environment variables, Atlas/Vercel setup, and end-to-end ver
       page so keeping a hero needs no Gemini call. **Nov 2026:** new players get the same page as
       "Your First Adventure" (fill in a hero, tick where to begin, the Sunken Vault if none), and
       the dashboard's DnD tab shows a read-only line on where the game stands. Still to do: build the
-      remaining deferred catalog services (classic novels, eating tracking). **Kindle check
+      remaining deferred catalog service (eating tracking). **Kindle check
       (Oct 2026, DAI-8):** onboarding's "I've approved the sender" checkbox became a real test
       send (`/api/onboarding/test-send`, a one-page welcome PDF) the user confirms arrived,
       since Amazon silently drops unapproved mail; the guide's Amazon screenshots became HTML
@@ -222,8 +232,8 @@ See `SETUP.md` for environment variables, Atlas/Vercel setup, and end-to-end ver
 ## Service catalog (from README)
 NYT crossword · CBC News · BBC News · RTÉ News · Home Assistant summary · DnD 5e campaign ·
 Kanji-a-day · write-in Crossword (self-generated, answer key behind a spacer page) · Chess Puzzles
-(Lichess, CC0) · Your Feeds (any RSS/Atom feed) · Track eating · Read
-a classic novel. (Digest — bundle any combination of the above into one PDF/email — is a
+(Lichess, CC0) · Your Feeds (any RSS/Atom feed) · Classic Novel (Standard Ebooks, CC0) · Track
+eating. (Digest — bundle any combination of the above into one PDF/email — is a
 delivery mode on top of these, not a catalog entry of its own.)
 
 ## Constraints & notes

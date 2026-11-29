@@ -15,6 +15,8 @@ import type {
   UserSecret,
   WaitlistEntry,
 } from "./types";
+import type { NovelReading } from "./data/novels";
+import type { NovelProgress } from "./novel";
 
 // Cache the client across hot-reloads / serverless invocations.
 const globalForMongo = globalThis as unknown as {
@@ -74,6 +76,8 @@ export async function collections() {
     rateLimits: db.collection<RateLimitBucket>("rateLimits"),
     deliveryEvents: db.collection<DeliveryEvent>("deliveryEvents"),
     accountFeedback: db.collection<AccountFeedback>("accountFeedback"),
+    novelProgress: db.collection<NovelProgress>("novelProgress"),
+    novelReadings: db.collection<NovelReading>("novelReadings"),
   };
 }
 
@@ -104,6 +108,10 @@ export function ensureIndexes(): Promise<void> {
         c.rateLimits.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
         c.deliveryEvents.createIndex({ emailId: 1, type: 1 }, { unique: true }),
         c.accountFeedback.createIndex({ createdAt: 1 }),
+        c.novelProgress.createIndex({ userId: 1 }, { unique: true }),
+        c.novelProgress.createIndex({ inboundToken: 1 }),
+        c.novelReadings.createIndex({ bookId: 1, index: 1 }, { unique: true }),
+        c.novelReadings.createIndex({ bookId: 1, startWord: 1 }),
       ]);
     })().catch((err) => {
       indexesEnsured = undefined;

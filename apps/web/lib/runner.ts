@@ -43,6 +43,7 @@ import { rteNewsPlugin } from "@/lib/plugins/rte";
 import { universalCrosswordPlugin } from "@/lib/plugins/universal-crossword";
 import { chessPlugin } from "@/lib/plugins/chess";
 import { feedsPlugin } from "@/lib/plugins/feeds";
+import { novelPlugin } from "@/lib/plugins/novel";
 import { DIGEST_MEMBER_SERVICES } from "@/lib/digest";
 
 // Register the available service plugins once per runtime.
@@ -56,6 +57,7 @@ registerPlugin(universalCrosswordPlugin);
 registerPlugin(dndPlugin);
 registerPlugin(chessPlugin);
 registerPlugin(feedsPlugin);
+registerPlugin(novelPlugin);
 
 /**
  * App-wide deliverer: Resend, sending from Daily Scribe's single verified address.

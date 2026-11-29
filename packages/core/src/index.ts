@@ -16,6 +16,8 @@ export * from "./delivery/email";
 export * from "./delivery/merge";
 export * from "./data/kanji";
 export * from "./data/chess";
+export * from "./data/novels";
+export * from "./novel";
 export * from "./kanji-progress";
 export * from "./kanji-check";
 export * from "./crossword-sources/universal";

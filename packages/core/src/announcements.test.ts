@@ -57,10 +57,15 @@ describe("EDITION_ANNOUNCEMENTS", () => {
     for (const a of EDITION_ANNOUNCEMENTS) {
       expect(a.from.getTime()).toBeLessThan(a.until.getTime());
       expect(a.items.length).toBeGreaterThan(0);
-      // The intro speaks for the whole page, so a user with every service on
-      // must still see the sections it promises (the first run showed them
-      // only the D&D item under "Two new sections...").
-      expect(announcementForUser(a, ["feeds", "chess", "dnd"])?.items.length).toBeGreaterThan(1);
+      // Someone with none of these services on sees every item not meant
+      // only for existing users of a service.
+      const forNewcomers = a.items.filter((i) => (i.audience ?? "without") !== "with").length;
+      expect(announcementForUser(a, [])?.items.length ?? 0).toBe(forNewcomers);
     }
+    // The intro speaks for the whole page, so a user with every service on
+    // must still see the sections it promises (the first run showed them
+    // only the D&D item under "Two new sections...").
+    const october = EDITION_ANNOUNCEMENTS.find((a) => a.id === "2026-10-feeds-chess")!;
+    expect(announcementForUser(october, ["feeds", "chess", "dnd"])?.items.length).toBeGreaterThan(1);
   });
 });

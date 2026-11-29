@@ -99,6 +99,16 @@ export const SERVICE_CATALOG: ServiceCatalogEntry[] = [
     showInOnboarding: true,
   },
   {
+    // Late in the digest: a reading runs several pages, so the short
+    // sections come first.
+    id: "novel",
+    label: "Classic Novel",
+    icon: "📖",
+    blurb:
+      "A classic book, ten or twenty minutes a day, from A Christmas Carol to The Count of Monte Cristo. Optionally repeats until you tick Done.",
+    showInOnboarding: true,
+  },
+  {
     // Before the crossword (which stays last): its solutions page is also a
     // spoiler, but it sits behind its own spacer page.
     id: "chess",

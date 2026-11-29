@@ -1,0 +1,269 @@
+{
+  "readingWords": 2500,
+  "books": [
+    {
+      "id": "the-art-of-war",
+      "title": "The Art of War",
+      "author": "Sun Tzu",
+      "translator": "Lionel Giles",
+      "source": "https://standardebooks.org/ebooks/sun-tzu/the-art-of-war/lionel-giles",
+      "version": "3be8f9a313",
+      "readings": 4,
+      "words": 10466,
+      "chapterLevel": 3
+    },
+    {
+      "id": "a-christmas-carol",
+      "title": "A Christmas Carol",
+      "author": "Charles Dickens",
+      "source": "https://standardebooks.org/ebooks/charles-dickens/a-christmas-carol",
+      "version": "2b37c1cc1f",
+      "readings": 11,
+      "words": 28474,
+      "chapterLevel": 3
+    },
+    {
+      "id": "alices-adventures-in-wonderland",
+      "title": "Alice’s Adventures in Wonderland",
+      "author": "Lewis Carroll",
+      "source": "https://standardebooks.org/ebooks/lewis-carroll/alices-adventures-in-wonderland/john-tenniel",
+      "version": "9e5eb58995",
+      "readings": 12,
+      "words": 26361,
+      "chapterLevel": 3
+    },
+    {
+      "id": "dr-jekyll-and-mr-hyde",
+      "title": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+      "author": "Robert Louis Stevenson",
+      "source": "https://standardebooks.org/ebooks/robert-louis-stevenson/the-strange-case-of-dr-jekyll-and-mr-hyde",
+      "version": "5f08816a0c",
+      "readings": 10,
+      "words": 25596,
+      "chapterLevel": 3
+    },
+    {
+      "id": "the-time-machine",
+      "title": "The Time Machine",
+      "author": "H. G. Wells",
+      "source": "https://standardebooks.org/ebooks/h-g-wells/the-time-machine",
+      "version": "fbd98543d4",
+      "readings": 14,
+      "words": 32265,
+      "chapterLevel": 3
+    },
+    {
+      "id": "the-call-of-the-wild",
+      "title": "The Call of the Wild",
+      "author": "Jack London",
+      "source": "https://standardebooks.org/ebooks/jack-london/the-call-of-the-wild",
+      "version": "062b5dcb1a",
+      "readings": 11,
+      "words": 31734,
+      "chapterLevel": 3
+    },
+    {
+      "id": "heart-of-darkness",
+      "title": "Heart of Darkness",
+      "author": "Joseph Conrad",
+      "source": "https://standardebooks.org/ebooks/joseph-conrad/short-fiction",
+      "version": "f57b7819e8",
+      "readings": 16,
+      "words": 37893,
+      "chapterLevel": 5
+    },
+    {
+      "id": "the-wonderful-wizard-of-oz",
+      "title": "The Wonderful Wizard of Oz",
+      "author": "L. Frank Baum",
+      "source": "https://standardebooks.org/ebooks/l-frank-baum/the-wonderful-wizard-of-oz",
+      "version": "d32d58737c",
+      "readings": 17,
+      "words": 39247,
+      "chapterLevel": 3
+    },
+    {
+      "id": "meditations",
+      "title": "Meditations",
+      "author": "Marcus Aurelius",
+      "translator": "George Long",
+      "source": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long",
+      "version": "35f00fda24",
+      "readings": 20,
+      "words": 45367,
+      "chapterLevel": 3
+    },
+    {
+      "id": "the-great-gatsby",
+      "title": "The Great Gatsby",
+      "author": "F. Scott Fitzgerald",
+      "source": "https://standardebooks.org/ebooks/f-scott-fitzgerald/the-great-gatsby",
+      "version": "710f1ee8f0",
+      "readings": 19,
+      "words": 48013,
+      "chapterLevel": 3
+    },
+    {
+      "id": "the-hound-of-the-baskervilles",
+      "title": "The Hound of the Baskervilles",
+      "author": "Arthur Conan Doyle",
+      "source": "https://standardebooks.org/ebooks/arthur-conan-doyle/the-hound-of-the-baskervilles",
+      "version": "3d822a080a",
+      "readings": 24,
+      "words": 59103,
+      "chapterLevel": 3
+    },
+    {
+      "id": "mrs-dalloway",
+      "title": "Mrs. Dalloway",
+      "author": "Virginia Woolf",
+      "source": "https://standardebooks.org/ebooks/virginia-woolf/mrs-dalloway",
+      "version": "7a90ac3616",
+      "readings": 25,
+      "words": 63287,
+      "chapterLevel": 99
+    },
+    {
+      "id": "treasure-island",
+      "title": "Treasure Island",
+      "author": "Robert Louis Stevenson",
+      "source": "https://standardebooks.org/ebooks/robert-louis-stevenson/treasure-island",
+      "version": "8bd59dd664",
+      "readings": 33,
+      "words": 67809,
+      "chapterLevel": 3
+    },
+    {
+      "id": "sunshine-sketches-of-a-little-town",
+      "title": "Sunshine Sketches of a Little Town",
+      "author": "Stephen Leacock",
+      "source": "https://standardebooks.org/ebooks/stephen-leacock/sunshine-sketches-of-a-little-town",
+      "version": "d7fa462eb4",
+      "readings": 23,
+      "words": 58569,
+      "chapterLevel": 3
+    },
+    {
+      "id": "frankenstein",
+      "title": "Frankenstein",
+      "author": "Mary Shelley",
+      "source": "https://standardebooks.org/ebooks/mary-shelley/frankenstein",
+      "version": "abfa474c5e",
+      "readings": 28,
+      "words": 74874,
+      "chapterLevel": 3
+    },
+    {
+      "id": "the-picture-of-dorian-gray",
+      "title": "The Picture of Dorian Gray",
+      "author": "Oscar Wilde",
+      "source": "https://standardebooks.org/ebooks/oscar-wilde/the-picture-of-dorian-gray",
+      "version": "97939e82bf",
+      "readings": 31,
+      "words": 78456,
+      "chapterLevel": 3
+    },
+    {
+      "id": "around-the-world-in-eighty-days",
+      "title": "Around the World in Eighty Days",
+      "author": "Jules Verne",
+      "translator": "George Makepeace Towle",
+      "source": "https://standardebooks.org/ebooks/jules-verne/around-the-world-in-eighty-days/george-makepeace-towle",
+      "version": "c52a318967",
+      "readings": 29,
+      "words": 62608,
+      "chapterLevel": 3
+    },
+    {
+      "id": "anne-of-green-gables",
+      "title": "Anne of Green Gables",
+      "author": "L. M. Montgomery",
+      "source": "https://standardebooks.org/ebooks/l-m-montgomery/anne-of-green-gables",
+      "version": "c721547c6b",
+      "readings": 43,
+      "words": 102254,
+      "chapterLevel": 3
+    },
+    {
+      "id": "the-adventures-of-sherlock-holmes",
+      "title": "The Adventures of Sherlock Holmes",
+      "author": "Arthur Conan Doyle",
+      "source": "https://standardebooks.org/ebooks/arthur-conan-doyle/the-adventures-of-sherlock-holmes",
+      "version": "6c94b03802",
+      "readings": 42,
+      "words": 104372,
+      "chapterLevel": 3
+    },
+    {
+      "id": "walden",
+      "title": "Walden",
+      "author": "Henry David Thoreau",
+      "source": "https://standardebooks.org/ebooks/henry-david-thoreau/walden",
+      "version": "7378b899dc",
+      "readings": 43,
+      "words": 105992,
+      "chapterLevel": 3
+    },
+    {
+      "id": "pride-and-prejudice",
+      "title": "Pride and Prejudice",
+      "author": "Jane Austen",
+      "source": "https://standardebooks.org/ebooks/jane-austen/pride-and-prejudice",
+      "version": "a77a2dbbc0",
+      "readings": 56,
+      "words": 121554,
+      "chapterLevel": 3
+    },
+    {
+      "id": "dracula",
+      "title": "Dracula",
+      "author": "Bram Stoker",
+      "source": "https://standardebooks.org/ebooks/bram-stoker/dracula",
+      "version": "56fe98b00b",
+      "readings": 60,
+      "words": 155810,
+      "chapterLevel": 3
+    },
+    {
+      "id": "jane-eyre",
+      "title": "Jane Eyre",
+      "author": "Charlotte Brontë",
+      "source": "https://standardebooks.org/ebooks/charlotte-bronte/jane-eyre",
+      "version": "c8f2dba4ad",
+      "readings": 73,
+      "words": 184211,
+      "chapterLevel": 3
+    },
+    {
+      "id": "little-women",
+      "title": "Little Women",
+      "author": "Louisa May Alcott",
+      "source": "https://standardebooks.org/ebooks/louisa-may-alcott/little-women",
+      "version": "42705dbc72",
+      "readings": 76,
+      "words": 183073,
+      "chapterLevel": 3
+    },
+    {
+      "id": "moby-dick",
+      "title": "Moby Dick",
+      "author": "Herman Melville",
+      "source": "https://standardebooks.org/ebooks/herman-melville/moby-dick",
+      "version": "8972513295",
+      "readings": 89,
+      "words": 205850,
+      "chapterLevel": 3
+    },
+    {
+      "id": "the-count-of-monte-cristo",
+      "title": "The Count of Monte Cristo",
+      "author": "Alexandre Dumas",
+      "translator": "Chapman and Hall",
+      "source": "https://standardebooks.org/ebooks/alexandre-dumas/the-count-of-monte-cristo/chapman-and-hall",
+      "version": "e682b6f905",
+      "readings": 179,
+      "words": 459256,
+      "chapterLevel": 3
+    }
+  ]
+}
