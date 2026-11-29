@@ -1534,7 +1534,7 @@ export function DashboardForm({
       </div>
 
       {/* Single Unified Save Button at bottom */}
-      <section className="section" style={{ borderTop: "2px solid #eaeaea", paddingTop: 16 }}>
+      <section className="section">
         <button
           className="button"
           onClick={saveAll}
