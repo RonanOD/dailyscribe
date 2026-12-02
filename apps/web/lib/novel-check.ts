@@ -20,7 +20,7 @@ export async function handleNovelDone(pdfBytes: Buffer, token: string, pageCount
   if (!parsed) return "bad token";
   for (let i = 0; i < pageCount; i++) {
     const raster = await rasterizePage(pdfBytes, i);
-    const [done] = readCheckboxes(raster, [NOVEL_DONE_BOX]);
+    const [done] = readCheckboxes(raster, [NOVEL_DONE_BOX], { inkCheck: true });
     if (!done.marked) continue;
     const res = await markNovelReadingDone(parsed.inboundToken, parsed.start);
     return res.ok ? `done: ${res.bookId} now at ${res.next}/${res.total}` : `ignored: ${res.reason}`;
@@ -35,7 +35,7 @@ export async function handleNovelNext(pdfBytes: Buffer, inboundToken: string, pa
   if (!progress?.nextChoices?.length) return "no choices on record";
   for (let i = 0; i < pageCount; i++) {
     const raster = await rasterizePage(pdfBytes, i);
-    const reads = readCheckboxes(raster, NOVEL_NEXT_SLOTS.slice(0, progress.nextChoices.length));
+    const reads = readCheckboxes(raster, NOVEL_NEXT_SLOTS.slice(0, progress.nextChoices.length), { inkCheck: true });
     const picked = reads.findIndex((r) => r.marked);
     if (picked < 0) continue;
     const bookId = progress.nextChoices[picked];

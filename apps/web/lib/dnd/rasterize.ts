@@ -109,6 +109,30 @@ export function sampleAvgGray(raster: RasterPage, field: Pick<DndFieldBox, "top"
   return sum / pixels;
 }
 
+/** Share (0 to 1) of clearly dark pixels inside a field, `insetPt` in from its
+ *  edges so the printed border doesn't count. A thin pen tick barely moves the
+ *  average gray of a large box, but its pixels are still unmistakably dark. */
+export function sampleInkFraction(
+  raster: RasterPage,
+  field: Pick<DndFieldBox, "top" | "left" | "width" | "height">,
+  insetPt = 3,
+  darkBelow = 128,
+): number {
+  const { scale } = raster;
+  const x = Math.round((field.left + insetPt) * scale);
+  const y = Math.round((field.top + insetPt) * scale);
+  const w = Math.round((field.width - insetPt * 2) * scale);
+  const h = Math.round((field.height - insetPt * 2) * scale);
+  if (w <= 0 || h <= 0) return 0;
+  const { data } = raster.ctx.getImageData(x, y, w, h);
+  if (data.length === 0) return 0;
+  let dark = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    if ((data[i] + data[i + 1] + data[i + 2]) / 3 < darkBelow) dark++;
+  }
+  return dark / (data.length / 4);
+}
+
 /** Crop a field's region (plus a small pad, to not clip a mark that touches
  *  the box edge) to a standalone PNG buffer, for a scoped vision/OCR read. */
 export function cropFieldToPng(

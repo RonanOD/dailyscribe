@@ -33,7 +33,30 @@ async function tick(pdf: Uint8Array, pageIndex: number, field: DndFieldBox): Pro
   return doc.save();
 }
 
+/** A thin, pen-like checkmark in the lower part of the box, the kind a real
+ *  Scribe tick is: too light to pass the average-darkness test alone. */
+async function thinTick(pdf: Uint8Array, pageIndex: number, field: DndFieldBox): Promise<Uint8Array> {
+  const doc = await PDFDocument.load(pdf);
+  const page = doc.getPage(pageIndex);
+  const y = DND_MOVE_PAGE_SIZE.height - field.top - field.height;
+  page.drawLine({ start: { x: field.left + 5, y: y + 11 }, end: { x: field.left + 9, y: y + 5 }, thickness: 1, color: rgb(0, 0, 0) });
+  page.drawLine({ start: { x: field.left + 9, y: y + 5 }, end: { x: field.left + 18, y: y + 18 }, thickness: 1, color: rgb(0, 0, 0) });
+  return doc.save();
+}
+
 describe("novel mail-back pages", () => {
+  it("reads a thin checkmark in the Done box as ticked", async () => {
+    const pdf = new Uint8Array(
+      await renderToBuffer(
+        <NovelDocument book={book} readings={[reading]} date={new Date("2026-12-01T00:00:00Z")} chapterLevel={book.chapterLevel} done={{ sends: 1, token: "0123456789abcdef0003" }} />,
+      ),
+    );
+    const donePage = (await PDFDocument.load(pdf)).getPageCount() - 1;
+    const ticked = await thinTick(pdf, donePage, NOVEL_DONE_BOX);
+    expect(readCheckboxes(await rasterizePage(ticked.slice(), donePage), [NOVEL_DONE_BOX], { inkCheck: true })[0].marked).toBe(true);
+    expect(readCheckboxes(await rasterizePage(pdf.slice(), donePage), [NOVEL_DONE_BOX], { inkCheck: true })[0].marked).toBe(false);
+  }, 30_000);
+
   it("reads the Done box blank, then ticked", async () => {
     const pdf = new Uint8Array(
       await renderToBuffer(
@@ -54,9 +77,9 @@ describe("novel mail-back pages", () => {
         </Document>,
       ),
     );
-    expect(readCheckboxes(await rasterizePage(pdf.slice(), 0), NOVEL_NEXT_SLOTS).some((r) => r.marked)).toBe(false);
+    expect(readCheckboxes(await rasterizePage(pdf.slice(), 0), NOVEL_NEXT_SLOTS, { inkCheck: true }).some((r) => r.marked)).toBe(false);
     const ticked = await tick(pdf, 0, NOVEL_NEXT_SLOTS[2]);
-    const reads = readCheckboxes(await rasterizePage(ticked.slice(), 0), NOVEL_NEXT_SLOTS);
+    const reads = readCheckboxes(await rasterizePage(ticked.slice(), 0), NOVEL_NEXT_SLOTS, { inkCheck: true });
     expect(reads.map((r) => r.marked)).toEqual([false, false, true, false, false, false]);
   }, 30_000);
 });
