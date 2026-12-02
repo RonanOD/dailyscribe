@@ -1,4 +1,4 @@
-import { ensureIndexes, runAutoNudges } from "@dailyscribe/core";
+import { ensureIndexes, resumeBreaks, runAutoNudges } from "@dailyscribe/core";
 import { NextResponse } from "next/server";
 import { cronAuthError } from "@/lib/cron-auth";
 import { dispatchDue } from "@/lib/runner";
@@ -21,6 +21,12 @@ export async function GET(req: Request) {
   await ensureIndexes().catch((err) => console.error("ensureIndexes failed:", err));
 
   const now = new Date();
+  // Breaks that have run out switch back on first, so today's edition goes.
+  const resumed = await resumeBreaks({ dueBy: now }).catch((err) => {
+    console.error("resumeBreaks failed:", err);
+    return [];
+  });
+  if (resumed.length > 0) console.log(`dispatch: ${resumed.length} break(s) ended, deliveries back on`);
   const results = await dispatchDue(now);
 
   // Activation emails ride along on the same tick (off unless

@@ -138,7 +138,7 @@ export function OnboardingFlow({
         const body: Record<string, unknown> = { service: svc.id, ...base, enabled: true };
         if (DEFAULT_FEEDS[svc.id]) {
           body.feeds = DEFAULT_FEEDS[svc.id];
-          body.maxPerFeed = 9;
+          body.maxPerFeed = 5;
         }
         await postJson("/api/subscriptions", body);
       }

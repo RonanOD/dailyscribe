@@ -272,19 +272,19 @@ export function DashboardForm({
     feeds: new Set(initialGeneral),
     regionOn: Boolean(initialRegion),
     regionKey: initialRegion ?? "canada-novascotia",
-    maxPerFeed: cbc?.config.maxPerFeed ?? 9,
+    maxPerFeed: cbc?.config.maxPerFeed ?? 5,
     enabled: cbc?.enabled ?? false,
   };
 
   const initialBbc = {
     feeds: new Set(bbc?.config.feeds?.length ? bbc.config.feeds : BBC_FEEDS.map((f) => f.key)),
-    maxPerFeed: bbc?.config.maxPerFeed ?? 9,
+    maxPerFeed: bbc?.config.maxPerFeed ?? 5,
     enabled: bbc?.enabled ?? false,
   };
 
   const initialRte = {
     feeds: new Set(rte?.config.feeds?.length ? rte.config.feeds : RTE_FEEDS.map((f) => f.key)),
-    maxPerFeed: rte?.config.maxPerFeed ?? 9,
+    maxPerFeed: rte?.config.maxPerFeed ?? 5,
     enabled: rte?.enabled ?? false,
   };
 

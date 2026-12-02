@@ -15,17 +15,23 @@ async function postJson(url: string, body: unknown): Promise<void> {
   }
 }
 
+const BREAK_WEEKS = [1, 2, 4] as const;
+
+const breakDateLabel = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(iso));
+
 /**
- * "Stop all deliveries" and "Delete my account", tucked into a closed
- * <details> under the settings so they're findable but not in the way. Both
- * ask an optional "what didn't work?" question (DAI-34): one-tap reasons, since
- * nobody filled in the free-text box alone, plus an "anything else?" box.
+ * "Take a break", "Stop all deliveries" and "Delete my account", tucked into a
+ * closed <details> under the settings so they're findable but not in the way
+ * (open while a break is running, for its "Resume now"). All three take an
+ * optional "what didn't work?" answer (DAI-34): one-tap reasons, since nobody
+ * filled in the free-text box alone, plus an "anything else?" box.
  */
-export function AccountActions({ anyEnabled }: { anyEnabled: boolean }) {
+export function AccountActions({ anyEnabled, breakUntil }: { anyEnabled: boolean; breakUntil?: string }) {
   const [reason, setReason] = useState("");
   const [reasons, setReasons] = useState<Set<LeaveReasonId>>(new Set());
   const [confirmText, setConfirmText] = useState("");
-  const [busy, setBusy] = useState<"stop" | "delete" | null>(null);
+  const [busy, setBusy] = useState<"break" | "resume" | "stop" | "delete" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   function toggleReason(id: LeaveReasonId) {
@@ -37,7 +43,7 @@ export function AccountActions({ anyEnabled }: { anyEnabled: boolean }) {
     });
   }
 
-  async function run(kind: "stop" | "delete", fn: () => Promise<void>) {
+  async function run(kind: "break" | "resume" | "stop" | "delete", fn: () => Promise<void>) {
     setBusy(kind);
     setError(null);
     try {
@@ -48,6 +54,19 @@ export function AccountActions({ anyEnabled }: { anyEnabled: boolean }) {
       setBusy(null);
     }
   }
+
+  // Full reloads below, as for stopAll: the settings form's toggles are client state.
+  const takeBreak = (weeks: number) =>
+    run("break", async () => {
+      await postJson("/api/account/break", { weeks, reason, reasons: [...reasons] });
+      window.location.reload();
+    });
+
+  const resumeNow = () =>
+    run("resume", async () => {
+      await postJson("/api/account/resume", {});
+      window.location.reload();
+    });
 
   const stopAll = () =>
     run("stop", async () => {
@@ -65,8 +84,20 @@ export function AccountActions({ anyEnabled }: { anyEnabled: boolean }) {
     });
 
   return (
-    <details className="section account-actions">
-      <summary>Stop deliveries or delete your account</summary>
+    <details className="section account-actions" open={breakUntil ? true : undefined}>
+      <summary>Take a break, stop deliveries, or delete your account</summary>
+
+      {breakUntil && (
+        <>
+          <h2>You&apos;re on a break</h2>
+          <p className="hint">
+            Everything you had on switches back on by itself on {breakDateLabel(breakUntil)}.
+          </p>
+          <button className="button" onClick={resumeNow} disabled={busy !== null}>
+            {busy === "resume" ? "Resuming…" : "Resume now"}
+          </button>
+        </>
+      )}
 
       <fieldset className="field leave-reasons">
         <legend>What didn&apos;t work for you? (optional, tick any)</legend>
@@ -89,11 +120,29 @@ export function AccountActions({ anyEnabled }: { anyEnabled: boolean }) {
         <p className="hint">Only Ronan reads this. It helps decide what to fix next.</p>
       </div>
 
+      {anyEnabled && (
+        <>
+          <h2>Take a break</h2>
+          <p className="hint">
+            Too much to read, or away for a while? Pause everything and it all switches back on by itself, with your
+            settings and places kept.
+          </p>
+          <div className="break-buttons">
+            {BREAK_WEEKS.map((w) => (
+              <button key={w} className="button button--secondary" onClick={() => takeBreak(w)} disabled={busy !== null}>
+                {busy === "break" ? "Pausing…" : w === 1 ? "1 week" : `${w} weeks`}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
       <h2>Stop all deliveries</h2>
-      {anyEnabled ? (
+      {anyEnabled || breakUntil ? (
         <>
           <p className="hint">
-            Switches every service off at once. Your account and settings stay, so you can switch any service back on later.
+            Switches every service off at once{breakUntil ? ", and ends the break so nothing comes back on" : ""}. Your
+            account and settings stay, so you can switch any service back on later.
           </p>
           <button className="button button--secondary" onClick={stopAll} disabled={busy !== null}>
             {busy === "stop" ? "Stopping…" : "Stop all deliveries"}

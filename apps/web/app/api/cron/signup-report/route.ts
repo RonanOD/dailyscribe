@@ -148,10 +148,13 @@ export async function GET(req: Request) {
       ),
     );
     const rows = leavers.map((l) => {
+      const email = (l.userId && emails.get(l.userId)) ?? "since-deleted user";
       const who =
         l.kind === "delete"
           ? `deleted account (joined ${l.joinedAt?.toISOString().slice(0, 10) ?? "?"})`
-          : `${(l.userId && emails.get(l.userId)) ?? "since-deleted user"} stopped all deliveries`;
+          : l.kind === "break"
+            ? `${email} took a ${l.breakWeeks ?? "?"}-week break`
+            : `${email} stopped all deliveries`;
       const had = l.services.length > 0 ? l.services.join(", ") : "nothing on";
       const said = [
         ...(l.reasons ?? []).map(leaveReasonLabel),
@@ -159,7 +162,7 @@ export async function GET(req: Request) {
       ];
       return `  ${who}; had: ${had}\n      ${said.length > 0 ? said.join("; ") : "(no reason given)"}`;
     });
-    sections.push([`${leavers.length} user${leavers.length === 1 ? "" : "s"} left in the last 24h:`, "", ...rows].join("\n"));
+    sections.push([`${leavers.length} user${leavers.length === 1 ? "" : "s"} left or took a break in the last 24h:`, "", ...rows].join("\n"));
   }
   const text = sections.join("\n\n");
   const subjectParts = [

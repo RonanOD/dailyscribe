@@ -175,7 +175,11 @@ See `SETUP.md` for environment variables, Atlas/Vercel setup, and end-to-end ver
       every service off but keeps the account; "Delete my account" (type "delete") removes the
       user and every row keyed to them (`packages/core/src/account.ts`). Both take an optional
       "what didn't work?" answer, stored in `accountFeedback` (delete rows keep no id/email)
-      and listed in the admin `signup-report`. **"What's new" pages (Oct 2026):** while an
+      and listed in the admin `signup-report`. **Dec 2026:** "Take a break" (1, 2 or 4 weeks) sits above
+      them, after two "too much to read" leavers in a day: it switches everything off with
+      `subscriptions.resumeAt` + a `disabledReason` banner, the dispatch cron switches it back on
+      (`resumeBreaks`), and "Resume now" ends it early. New news subscriptions default to 5 stories
+      per feed, down from 9. **"What's new" pages (Oct 2026):** while an
       entry in `EDITION_ANNOUNCEMENTS` (`packages/core/src/announcements.ts`) is running, each
       user's next scheduled edition opens with a one-page announcement of the items that apply to
       them (new sections they don't have, or news for ones they do), once per existing subscriber

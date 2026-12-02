@@ -197,6 +197,9 @@ export interface Subscription {
   /** When dispatch last auto-paused this row after days of give-ups. Kept when
    *  the user re-enables, so the failure streak starts fresh from here. */
   pausedAt?: Date;
+  /** Set by "Take a break": the dispatch cron switches the row back on at
+   *  this time (resumeBreaks in account.ts). */
+  resumeAt?: Date;
   createdAt: Date;
 }
 
@@ -388,8 +391,10 @@ export interface WaitlistEntry {
  *  or email. */
 export interface AccountFeedback {
   _id?: ObjectId;
-  kind: "stop-all" | "delete";
-  /** Only on "stop-all"; removed if the user later deletes their account. */
+  kind: "stop-all" | "break" | "delete";
+  /** Only on "break": how many weeks. */
+  breakWeeks?: number;
+  /** Only on "stop-all" and "break"; removed if the user later deletes their account. */
   userId?: string;
   /** Services that were switched on at the time. */
   services: string[];

@@ -42,8 +42,75 @@ export async function stopAllDeliveries(userId: string, feedback: LeaveFeedback,
     { userId, enabled: true },
     { $set: { enabled: false }, $unset: { disabledReason: "" } },
   );
+  // Stopping during a break ends the break too, or the cron would switch
+  // everything back on at its end date.
+  await subscriptions.updateMany(
+    { userId, resumeAt: { $exists: true } },
+    { $unset: { resumeAt: "", disabledReason: "" } },
+  );
   await accountFeedback.insertOne({ kind: "stop-all", userId, services, ...feedbackFields(feedback), createdAt: now });
   return services;
+}
+
+/** Lengths offered for "Take a break", in weeks. */
+export const BREAK_WEEKS = [1, 2, 4] as const;
+export type BreakWeeks = (typeof BREAK_WEEKS)[number];
+
+const breakDateLabel = (date: Date) =>
+  new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(date);
+
+/** The dashboard banner (`subscriptions.disabledReason`) while on a break. */
+export function breakReason(resumeAt: Date): string {
+  return `You're on a break until ${breakDateLabel(resumeAt)}. Everything you had on switches back on by itself then. To come back sooner, press "Resume now" at the bottom of this page.`;
+}
+
+/**
+ * "Take a break": switch off every service that's on, as "Stop all
+ * deliveries" does, but stamp each with `resumeAt` so the dispatch cron
+ * switches it back on (resumeDueBreaks). For readers who'd otherwise stop
+ * everything and never think to come back. Returns the services paused.
+ */
+export async function takeBreak(
+  userId: string,
+  weeks: BreakWeeks,
+  feedback: LeaveFeedback,
+  now: Date,
+): Promise<{ services: string[]; resumeAt: Date }> {
+  const { subscriptions, accountFeedback } = await collections();
+  const resumeAt = new Date(now.getTime() + weeks * 7 * 24 * 60 * 60 * 1000);
+  const services = (await subscriptions.find({ userId, enabled: true }, { projection: { service: 1 } }).toArray()).map(
+    (s) => s.service,
+  );
+  if (services.length === 0) return { services, resumeAt };
+  await subscriptions.updateMany(
+    { userId, enabled: true },
+    { $set: { enabled: false, resumeAt, disabledReason: breakReason(resumeAt) } },
+  );
+  await accountFeedback.insertOne({ kind: "break", userId, services, breakWeeks: weeks, ...feedbackFields(feedback), createdAt: now });
+  return { services, resumeAt };
+}
+
+/** Switch back on whatever a break paused: for `userId` ("Resume now"), or
+ *  for every break that has run out (the dispatch cron). Returns the user ids
+ *  resumed. */
+export async function resumeBreaks(opts: { userId: string } | { dueBy: Date }): Promise<string[]> {
+  const { subscriptions, novelProgress } = await collections();
+  const filter = "userId" in opts
+    ? { userId: opts.userId, resumeAt: { $exists: true } }
+    : { resumeAt: { $lte: opts.dueBy } };
+  const due = await subscriptions.find(filter, { projection: { userId: 1, service: 1 } }).toArray();
+  if (due.length === 0) return [];
+  await subscriptions.updateMany(
+    { _id: { $in: due.map((s) => s._id!) } },
+    { $set: { enabled: true }, $unset: { resumeAt: "", disabledReason: "" } },
+  );
+  // A repeat-mode novel counts days the same reading has gone out; a break
+  // shouldn't leave it a day or two from pausing.
+  const novelUsers = due.filter((s) => s.service === "novel").map((s) => s.userId);
+  if (novelUsers.length > 0) {
+    await novelProgress.updateMany({ userId: { $in: novelUsers }, "last.kind": "reading" }, { $set: { "last.sends": 0 } });
+  }
+  return [...new Set(due.map((s) => s.userId))];
 }
 
 /**

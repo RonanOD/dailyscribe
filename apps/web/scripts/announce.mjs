@@ -6,7 +6,7 @@
  * sending and released if the send fails, so a re-run resumes where it stopped.
  *
  * Skipped: @kindle.com addresses (a Kindle can't show a plain email), users who
- * chose "Stop all deliveries" (accountFeedback kind "stop-all"), users who opted
+ * chose "Stop all deliveries" or "Take a break" (accountFeedback kind "stop-all" or "break"), users who opted
  * out of these emails (`users.emailOptOutAt`, see below), and --exclude.
  * --active-only also skips invitees who never used the service (no email
  * sign-in, no linked OAuth account, no subscriptions): they've already had
@@ -160,7 +160,7 @@ async function kindlePdf(id, args, flag) {
   const delivered = new Set(await deliveries.distinct("userId", { status: "success" }));
   const enabled = new Set(await subscriptions.distinct("userId", { enabled: true }));
   const stopped = new Set(
-    (await accountFeedback.find({ kind: "stop-all", userId: { $exists: true } }).toArray()).map((f) => f.userId),
+    (await accountFeedback.find({ kind: { $in: ["stop-all", "break"] }, userId: { $exists: true } }).toArray()).map((f) => f.userId),
   );
   const badAddresses = new Set(
     (await deliveryEvents.distinct("to", { type: { $in: ["email.bounced", "email.complained"] } })).map((e) =>
@@ -271,7 +271,7 @@ async function main() {
   const oauthLinked = new Set((await db.collection("accounts").distinct("userId")).map(String));
   const withSubs = new Set((await subscriptions.distinct("userId")).map(String));
   const stopped = new Set(
-    (await accountFeedback.find({ kind: "stop-all", userId: { $exists: true } }).toArray()).map((f) => f.userId),
+    (await accountFeedback.find({ kind: { $in: ["stop-all", "break"] }, userId: { $exists: true } }).toArray()).map((f) => f.userId),
   );
   const field = `announcements.${key}`;
   const all = await users.find({ [field]: { $exists: false } }).toArray();

@@ -275,7 +275,16 @@ export default async function DashboardPage({
       />
       </Suspense>
 
-      <AccountActions anyEnabled={allSubs.some((s) => s.enabled)} />
+      <AccountActions
+        anyEnabled={allSubs.some((s) => s.enabled)}
+        breakUntil={
+          allSubs
+            .map((s) => s.resumeAt)
+            .filter((d): d is Date => d instanceof Date)
+            .sort((a, b) => a.getTime() - b.getTime())[0]
+            ?.toISOString()
+        }
+      />
 
       <footer className="dashboard-footer">
         <a href={BUY_ME_A_COFFEE_URL} target="_blank" rel="noopener">

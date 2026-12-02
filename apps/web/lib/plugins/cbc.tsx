@@ -3,7 +3,7 @@ import { ALL_CBC_FEEDS, CBC_FEEDS, type CbcFeed } from "@/lib/cbc-feeds";
 import { fetchNewsSections, renderNewsPdf, type NewsSection } from "@/lib/plugins/news";
 
 const FEEDS_BY_KEY = new Map(ALL_CBC_FEEDS.map((f) => [f.key, f]));
-const DEFAULT_MAX_PER_FEED = 9;
+const DEFAULT_MAX_PER_FEED = 5;
 
 export interface CbcConfig {
   feeds: CbcFeed[];

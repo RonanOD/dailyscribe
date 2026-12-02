@@ -831,6 +831,11 @@ a {
   width: auto;
   margin: 0.25em 0 0;
 }
+.break-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .account-actions__delete {
   margin-top: 28px !important;
 }

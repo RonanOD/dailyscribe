@@ -3,7 +3,7 @@ import { ALL_BBC_FEEDS, BBC_FEEDS, type BbcFeed } from "@/lib/bbc-feeds";
 import { fetchNewsSections, renderNewsPdf, type NewsSection } from "@/lib/plugins/news";
 
 const FEEDS_BY_KEY = new Map(ALL_BBC_FEEDS.map((f) => [f.key, f]));
-const DEFAULT_MAX_PER_FEED = 9;
+const DEFAULT_MAX_PER_FEED = 5;
 
 export interface BbcConfig {
   feeds: BbcFeed[];

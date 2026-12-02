@@ -161,13 +161,17 @@ export async function POST(req: Request) {
   }
 
   const { subscriptions } = await collections();
+  const enabled = body.enabled ?? true;
+  // A Save while on a break posts every service as still off: keep the break
+  // (its resume date and banner). Switching a service on ends its break.
+  const onBreak = !enabled && (await subscriptions.findOne({ userId, service, resumeAt: { $exists: true } }, { projection: { _id: 1 } }));
   await subscriptions.updateOne(
     { userId, service },
     {
-      $set: { config, enabled: body.enabled ?? true },
+      $set: { config, enabled },
       // The user is actively reconfiguring — clear any system auto-disable note
       // (e.g. from a past bounce) so a fixed address gets a clean slate.
-      $unset: { disabledReason: "" },
+      ...(onBreak ? {} : { $unset: { disabledReason: "", resumeAt: "" } }),
       $setOnInsert: { userId, service, createdAt: new Date() },
     },
     { upsert: true },

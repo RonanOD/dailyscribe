@@ -97,6 +97,7 @@ export function ensureIndexes(): Promise<void> {
       await Promise.all([
         c.userSecrets.createIndex({ userId: 1, provider: 1 }, { unique: true }),
         c.subscriptions.createIndex({ userId: 1, service: 1 }, { unique: true }),
+        c.subscriptions.createIndex({ resumeAt: 1 }, { sparse: true }),
         c.deliveries.createIndex({ userId: 1, service: 1, puzzleDate: 1 }),
         c.dispatchAttempts.createIndex({ userId: 1, service: 1, puzzleDate: 1 }, { unique: true }),
         c.dispatchAttempts.createIndex({ updatedAt: 1 }),
