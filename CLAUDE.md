@@ -133,7 +133,7 @@ See `SETUP.md` for environment variables, Atlas/Vercel setup, and end-to-end ver
       while "Send test now" ignores that window; headlines + short summaries only, like the
       other news services, never laid-out post HTML, to keep PDFs small; first in the catalog,
       so it leads the digest's table of contents. CBC/BBC/RTÉ now share its fetch/parse/render code in `apps/web/lib/plugins/news.tsx`),
-      and **Classic Novel** (Dec 2026: 26 public-domain books from Standard Ebooks' CC0 GitHub repos,
+      and **Classic Novel** (Dec 2026: 27 public-domain books from Standard Ebooks' CC0 GitHub repos,
       split by `packages/core/scripts/build-novel-data.mjs` into ~2,500-word, ~10-minute readings lined
       up with chapters; the catalog is committed as `data/novels.json`, the text lives in the
       `novelReadings` collection (`--upload`). 10 or 20 minutes a day. "Advance daily" by default;

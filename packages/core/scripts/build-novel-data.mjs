@@ -47,6 +47,7 @@ export const READING_WORDS = 2500;
  */
 const BOOKS = [
   { id: "the-art-of-war", repo: "sun-tzu_the-art-of-war_lionel-giles" },
+  { id: "castle-rackrent", repo: "maria-edgeworth_castle-rackrent" },
   { id: "a-christmas-carol", repo: "charles-dickens_a-christmas-carol" },
   { id: "alices-adventures-in-wonderland", repo: "lewis-carroll_alices-adventures-in-wonderland_john-tenniel" },
   { id: "dr-jekyll-and-mr-hyde", repo: "robert-louis-stevenson_the-strange-case-of-dr-jekyll-and-mr-hyde" },

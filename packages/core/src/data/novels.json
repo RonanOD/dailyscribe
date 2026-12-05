@@ -13,6 +13,16 @@
       "chapterLevel": 3
     },
     {
+      "id": "castle-rackrent",
+      "title": "Castle Rackrent",
+      "author": "Maria Edgeworth",
+      "source": "https://standardebooks.org/ebooks/maria-edgeworth/castle-rackrent",
+      "version": "d690759609",
+      "readings": 10,
+      "words": 25893,
+      "chapterLevel": 3
+    },
+    {
       "id": "a-christmas-carol",
       "title": "A Christmas Carol",
       "author": "Charles Dickens",
