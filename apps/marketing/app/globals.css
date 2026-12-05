@@ -525,7 +525,7 @@ h3 {
   font-size: clamp(1.9rem, 3.4vw, 2.6rem);
   margin-bottom: 16px;
 }
-.final-cta p {
+.final-cta h2 + p {
   font-size: 1.08rem;
   color: var(--text-soft);
   margin: 0 0 28px;
