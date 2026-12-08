@@ -1,7 +1,7 @@
 import { formatIsoDate, pickFreshItems } from "@dailyscribe/core";
 import { Document, Link, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import { parseFeed, pdfSafe, toPlainText, type FeedItem } from "@/lib/feed-parse";
-import { BUY_ME_A_COFFEE_URL } from "@/lib/site";
+import { SupportLine } from "./support-line";
 
 /**
  * The shared news edition: CBC, BBC and RTÉ (fixed feed catalogs) and Your
@@ -138,9 +138,7 @@ function NewsDocument({
         <Text style={styles.masthead}>{masthead}</Text>
         <Text style={styles.date}>{formatLongDate(date)}</Text>
         {!digest && (
-          <Link src={BUY_ME_A_COFFEE_URL} style={styles.coffee}>
-            Enjoy this with your coffee? Consider buying the creator one, it helps cover the running costs.
-          </Link>
+          <SupportLine style={styles.coffee} />
         )}
         {sections.map((section) => (
           <View key={section.label} style={styles.section} wrap={false}>

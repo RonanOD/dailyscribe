@@ -10,7 +10,7 @@ import {
   renderToBuffer,
 } from "@react-pdf/renderer";
 
-import { BUY_ME_A_COFFEE_URL } from "@/lib/site";
+import { SupportLine } from "./support-line";
 import { heroCoverArtBase64 } from "./digest-cover-art";
 
 // A4 in PDF points (pdfkit's own PAGE_SIZES constant) — needed here (not
@@ -87,9 +87,7 @@ function DigestCoverDocument({ sections, dateFormatted }: { sections: DigestCove
         <Text style={styles.coverTitle}>Daily Scribe</Text>
         <Text style={styles.coverDate}>{dateFormatted}</Text>
         <Text style={styles.coverTagline}>Your daily services, bundled into one PDF.</Text>
-        <Link src={BUY_ME_A_COFFEE_URL} style={styles.coverCoffee}>
-          Enjoy this with your coffee? Consider buying the creator one, it helps cover the running costs.
-        </Link>
+        <SupportLine style={styles.coverCoffee} />
       </Page>
       <Page size="A4" style={styles.tocPage}>
         <View style={{ height: HEADING_BLOCK_HEIGHT, justifyContent: "flex-end" }}>

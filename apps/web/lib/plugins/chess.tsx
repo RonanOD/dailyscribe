@@ -15,7 +15,7 @@ import {
   type ServicePlugin,
 } from "@dailyscribe/core";
 import { Document, Font, Link, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
-import { BUY_ME_A_COFFEE_URL } from "@/lib/site";
+import { SupportLine } from "./support-line";
 import { DEJAVU_CHESS } from "./fonts/dejavu-chess";
 
 Font.register({ family: "DejaVuChess", src: DEJAVU_CHESS });
@@ -188,9 +188,7 @@ function ChessDocument({
         <Text style={styles.date}>{formatLongDate(date)}</Text>
         <Text style={styles.subtitle}>{CHESS_DIFFICULTY_LABELS[difficulty]}</Text>
         {!digest && (
-          <Link src={BUY_ME_A_COFFEE_URL} style={styles.coffee}>
-            Enjoy this with your coffee? Consider buying the creator one, it helps cover the running costs.
-          </Link>
+          <SupportLine style={styles.coffee} />
         )}
         <View style={[styles.grid, puzzles.length === 1 ? { justifyContent: "center" } : {}]}>
           {puzzles.map((p, i) => (

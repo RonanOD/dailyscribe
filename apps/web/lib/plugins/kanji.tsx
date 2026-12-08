@@ -11,8 +11,8 @@ import {
   type RunContext,
   type ServicePlugin,
 } from "@dailyscribe/core";
-import { Document, Font, G, Line, Link, Page, Path, Rect, StyleSheet, Svg, Text, View, renderToBuffer } from "@react-pdf/renderer";
-import { BUY_ME_A_COFFEE_URL } from "@/lib/site";
+import { Document, Font, G, Line, Page, Path, Rect, StyleSheet, Svg, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { SupportLine } from "./support-line";
 import { NOTO_SANS_JP_400, NOTO_SANS_JP_700 } from "./fonts/noto-sans-jp";
 
 const PRACTICE_BOXES = 6;
@@ -173,9 +173,7 @@ export function KanjiDocument({
           {" "}— Daily Scribe reads your handwriting, grades it, and tracks your progress.
         </Text>
         {!digest && (
-          <Link src={BUY_ME_A_COFFEE_URL} style={styles.coffee}>
-            Enjoy this with your coffee? Consider buying the creator one, it helps cover the running costs.
-          </Link>
+          <SupportLine style={styles.coffee} />
         )}
         {batch.isRetry && (
           <Text style={styles.completedNote}>

@@ -22,7 +22,7 @@ import { Document, Link, Page, Rect, StyleSheet, Svg, Text, View, renderToBuffer
 import type { DndFieldBox } from "@/lib/dnd/layout";
 import { APP_URL, NOVEL_DONE_BOX, NOVEL_NEXT_SLOTS } from "@/lib/novel-layout";
 import { pauseNovel } from "@/lib/novel-pause";
-import { BUY_ME_A_COFFEE_URL } from "@/lib/site";
+import { SupportLine } from "./support-line";
 
 // react-pdf's built-in Times covers WinAnsi, which the build script
 // (packages/core/scripts/build-novel-data.mjs) already maps the text into.
@@ -238,9 +238,7 @@ export function NovelDocument(props: {
           {dateLabel(date)} · {label} of {book.readings} · about {Math.round(readings.reduce((n, r) => n + r.words, 0) / 250)} minutes
         </Text>
         {!digest && (
-          <Link src={BUY_ME_A_COFFEE_URL} style={styles.coffee}>
-            Enjoy this with your coffee? Consider buying the creator one, it helps cover the running costs.
-          </Link>
+          <SupportLine style={styles.coffee} />
         )}
         <View style={styles.rule} />
         {!opensOnHeading && first.heading && <Text style={styles.continued}>Continuing {first.heading}</Text>}

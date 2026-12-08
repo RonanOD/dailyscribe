@@ -1,6 +1,6 @@
 import { formatIsoDate, type CrosswordClue, type CrosswordPuzzle } from "@dailyscribe/core";
-import { Document, Link, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
-import { BUY_ME_A_COFFEE_URL } from "@/lib/site";
+import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { SupportLine } from "./support-line";
 
 const styles = StyleSheet.create({
   page: { paddingTop: 36, paddingBottom: 36, paddingHorizontal: 40, fontFamily: "Helvetica", color: "#111111" },
@@ -160,9 +160,7 @@ function CrosswordDocument({
         <Text style={styles.date}>{dateFormatted}</Text>
         {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
         {!digest && (
-          <Link src={BUY_ME_A_COFFEE_URL} style={styles.coffee}>
-            Enjoy this with your coffee? Consider buying the creator one, it helps cover the running costs.
-          </Link>
+          <SupportLine style={styles.coffee} />
         )}
         <CrosswordGrid puzzle={puzzle} reveal={false} maxHeight={330} />
         <ClueColumns clues={puzzle.clues} />

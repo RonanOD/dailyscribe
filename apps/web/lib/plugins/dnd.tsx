@@ -15,7 +15,7 @@ import {
   type RunContext,
   type ServicePlugin,
 } from "@dailyscribe/core";
-import { Document, Line, Link, Page, Rect, StyleSheet, Svg, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { Document, Line, Page, Rect, StyleSheet, Svg, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import {
   DND_MOVE_CHECKBOXES,
   DND_MOVE_EXIT_SLOTS,
@@ -25,7 +25,7 @@ import {
   moveExitOptions,
   type DndFieldBox,
 } from "@/lib/dnd/layout";
-import { BUY_ME_A_COFFEE_URL } from "@/lib/site";
+import { SupportLine } from "./support-line";
 
 const MAIL_BACK_ADDRESS = "my@dailyscribe.ca";
 const CELL_SIZE = 30;
@@ -315,9 +315,7 @@ function AdventurePage({
       <Text style={styles.masthead}>{campaign.campaignName}</Text>
       <Text style={styles.date}>{formatLongDate(date)}</Text>
       {!digest && (
-        <Link src={BUY_ME_A_COFFEE_URL} style={styles.coffee}>
-          Enjoy this with your coffee? Consider buying the creator one, it helps cover the running costs.
-        </Link>
+        <SupportLine style={styles.coffee} />
       )}
       <MailBackNote verb="Mark your move below" />
 
@@ -595,12 +593,7 @@ function NextAdventurePage({
         <CharacterCreationSection />
       </View>
       {!digest && (
-        <Link
-          src={BUY_ME_A_COFFEE_URL}
-          style={[styles.coffee, { position: "absolute", bottom: 44, left: 48, right: 48, textAlign: "center", marginBottom: 0 }]}
-        >
-          Enjoy this with your coffee? Consider buying the creator one, it helps cover the running costs.
-        </Link>
+        <SupportLine style={[styles.coffee, { position: "absolute", bottom: 44, left: 48, right: 48, textAlign: "center", marginBottom: 0 }]} />
       )}
       <RefFooter inboundToken={campaignDoc.inboundToken} digest={digest} />
     </Page>

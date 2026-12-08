@@ -2,7 +2,6 @@ import { formatIsoDate, type Asset, type RunContext, type ServicePlugin } from "
 import {
   Document,
   Line,
-  Link,
   Page,
   Polyline,
   Rect,
@@ -12,7 +11,7 @@ import {
   View,
   renderToBuffer,
 } from "@react-pdf/renderer";
-import { BUY_ME_A_COFFEE_URL } from "@/lib/site";
+import { SupportLine } from "./support-line";
 
 const LOW_BATTERY_THRESHOLD = 20;
 const FORECAST_HOURS = 12;
@@ -553,9 +552,7 @@ export function HaDocument({ data, date, digest }: { data: HaSummaryData; date: 
           {data.todayFormatted} {data.sunInfo ? `· ${data.sunInfo}` : ""}
         </Text>
         {!digest && (
-          <Link src={BUY_ME_A_COFFEE_URL} style={styles.coffee}>
-            Enjoy this with your coffee? Consider buying the creator one, it helps cover the running costs.
-          </Link>
+          <SupportLine style={styles.coffee} />
         )}
 
         {/* Weather Now */}
