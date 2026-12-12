@@ -222,6 +222,22 @@ export default function HomePage() {
         </div>
       </section>
 
+      {content.testimonials && content.testimonials.length > 0 && (
+        <section className="testimonials" id="readers-say">
+          <div className="container">
+            <h2 className="testimonials-title">From our readers</h2>
+            <div className="testimonials-grid">
+              {content.testimonials.map((t) => (
+                <figure className="testimonial" key={t.quote}>
+                  <blockquote>{t.quote}</blockquote>
+                  <figcaption>{t.attribution}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="opensource" id="open-source">
         <div className="container opensource-grid">
           <div>

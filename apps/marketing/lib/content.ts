@@ -50,6 +50,11 @@ export interface GetStartedBlock {
   note: string;
 }
 
+export interface Testimonial {
+  quote: string;
+  attribution: string;
+}
+
 export interface LandingContent {
   dateline: string;
   hero_heading: string;
@@ -76,6 +81,8 @@ export interface LandingContent {
     image_alt: string;
   };
   vignettes: Vignette[];
+  /** Readers' own words, used only with their permission. Hidden when empty. */
+  testimonials?: Testimonial[];
   final_cta: {
     heading: string;
     body: string;

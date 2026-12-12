@@ -13,15 +13,17 @@ export function SiteFooter() {
         <div className="footer-links">
           <div className="footer-col">
             <h4>Sections</h4>
-            <a href="/#practice">Practice</a>
-            <a href="/#play">Play</a>
+            <a href="/#feeds">Your Feeds</a>
+            <a href="/#read">News</a>
+            <a href="/#novel">Classic Novel</a>
+            <a href="/#practice">Kanji</a>
+            <a href="/#play">Crossword</a>
+            <a href="/#chess">Chess</a>
             <a href="/#dnd">Dungeons &amp; Dragons</a>
-            <a href="/#read">Read</a>
-            <a href="/#live">Live</a>
+            <a href="/#live">Home Assistant</a>
           </div>
           <div className="footer-col">
             <h4>Coming Soon</h4>
-            <a href="/#read">Classic Novels</a>
             <a href="/#health">Eating &amp; Drinking</a>
           </div>
           <div className="footer-col">

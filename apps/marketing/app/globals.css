@@ -514,6 +514,47 @@ h3 {
   font-style: italic;
 }
 
+/* ---------- Testimonials ---------- */
+.testimonials {
+  padding: 56px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: center;
+}
+.testimonials-title {
+  font-size: 1.9rem;
+  margin-bottom: 32px;
+}
+.testimonials-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 36px;
+}
+.testimonial {
+  flex: 1 1 280px;
+  max-width: 640px;
+  margin: 0;
+}
+.testimonial blockquote {
+  margin: 0 0 14px;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  font-style: italic;
+}
+.testimonial blockquote::before {
+  content: "\201C";
+}
+.testimonial blockquote::after {
+  content: "\201D";
+}
+.testimonial figcaption {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.testimonial figcaption::before {
+  content: "— ";
+}
+
 /* ---------- Final CTA ---------- */
 .final-cta {
   padding: 68px 0;

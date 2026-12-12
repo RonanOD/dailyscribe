@@ -3,7 +3,7 @@
  * Regenerate the public sample digest at
  * apps/marketing/public/uploads/daily-scribe-sample-digest.pdf
  *
- * The news / Home Assistant / Kanji sections are built from synthetic data
+ * The feeds / news / Home Assistant / Kanji / D&D sections are built from synthetic data
  * defined in this file — no user config, no stored secrets, no database — so
  * the output carries NO PII. The crossword section, by default, embeds a real
  * Universal Crossword from the same public feed the product uses (third-party
@@ -22,7 +22,8 @@
  * the public sample keeps matching what subscribers actually receive.
  */
 
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -31,10 +32,14 @@ import {
   deriveCharacter,
   fetchUniversalPuzzleRaw,
   getPdfPageCount,
+  getNovelBook,
   KANJI_CURRICULUM,
   parseUniversalPuzzle,
+  selectChessPuzzles,
   SUNKEN_VAULT_CAMPAIGN,
 } from "@dailyscribe/core";
+import { renderToBuffer } from "@react-pdf/renderer";
+import { createElement } from "react";
 
 // pdf-lib isn't a direct dep of apps/web; reach it through @dailyscribe/core
 // (which is) so the verify step below can introspect the finished document.
@@ -46,6 +51,9 @@ import { renderKanjiPdf } from "../lib/plugins/kanji";
 import { renderCrosswordPdf } from "../lib/plugins/crossword-render";
 import { renderDigestCoverPdf } from "../lib/plugins/digest-cover";
 import { renderDndPdf } from "../lib/plugins/dnd";
+import { renderNewsPdf } from "../lib/plugins/news";
+import { renderChessPdf } from "../lib/plugins/chess";
+import { NovelDocument } from "../lib/plugins/novel";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(
@@ -102,6 +110,64 @@ const NEWS_SECTIONS = [
     ],
   },
 ];
+
+/** Synthetic "Your Feeds" sections: an invented local paper and newsletter. */
+const FEED_SECTIONS = [
+  {
+    label: "The Harbourtown Courier",
+    items: [
+      {
+        title: "Library extends weekend hours through the winter",
+        summary:
+          "The main branch will open until 8 p.m. on Saturdays from next week, after a pilot last spring drew more visitors than expected.",
+        link: "https://example.com/courier/library-hours",
+      },
+      {
+        title: "Council approves new crosswalk on Water Street",
+        summary:
+          "The signalled crossing near the ferry terminal is set to open in the spring, after years of requests from residents.",
+        link: "https://example.com/courier/water-street",
+      },
+    ],
+  },
+  {
+    label: "Slow Mornings (a newsletter)",
+    items: [
+      {
+        title: "Why I went back to paper for my reading",
+        summary:
+          "A month without a phone at breakfast: fewer headlines, more finished articles, and a pencil that never needs charging.",
+        link: "https://example.com/slow-mornings/paper",
+      },
+    ],
+  },
+];
+
+// The Classic Novel section is the first reading of A Christmas Carol (the
+// same book as the marketing page's novel sample). The text comes from the
+// readings file build-novel-data.mjs writes, so this needs no database:
+//   node packages/core/scripts/build-novel-data.mjs --book a-christmas-carol
+// (no --upload) writes it to the default path below. Don't commit the
+// novels.json change that run may make: production readings keep their version.
+const NOVEL_BOOK = "a-christmas-carol";
+const NOVEL_READINGS =
+  process.env.SAMPLE_NOVEL_READINGS ??
+  path.join(os.tmpdir(), "dailyscribe-standardebooks", `novel-readings-${NOVEL_BOOK}.ndjson`);
+
+function loadNovelReading() {
+  if (!existsSync(NOVEL_READINGS)) {
+    throw new Error(
+      `No novel readings at ${NOVEL_READINGS}. Run:\n  node packages/core/scripts/build-novel-data.mjs --book ${NOVEL_BOOK}\n(or set SAMPLE_NOVEL_READINGS).`,
+    );
+  }
+  const reading = readFileSync(NOVEL_READINGS, "utf8")
+    .trim()
+    .split("\n")
+    .map((l) => JSON.parse(l))
+    .find((r) => r.bookId === NOVEL_BOOK && r.index === 0);
+  if (!reading) throw new Error(`${NOVEL_READINGS} has no first reading of ${NOVEL_BOOK}.`);
+  return reading;
+}
 
 // The crossword section, by default, embeds a REAL Universal Crossword pulled
 // from the same public feed the product uses (see
@@ -235,8 +301,16 @@ async function resolveCrossword() {
 
 async function main() {
   const crossword = await resolveCrossword();
+  const novelBook = getNovelBook(NOVEL_BOOK);
+  const novelReading = loadNovelReading();
 
+  // Same order as SERVICE_CATALOG (lib/service-catalog.ts), which is the
+  // order a real digest uses; the crossword stays last for its answer key.
   const sections = [
+    {
+      label: "Your Feeds",
+      bytes: await renderNewsPdf("Your Feeds", FEED_SECTIONS, DATE, true),
+    },
     {
       label: "The News",
       bytes: await renderRtePdf(NEWS_SECTIONS, DATE, true),
@@ -258,6 +332,27 @@ async function main() {
     {
       label: "Dungeons & Dragons",
       bytes: await renderDndPdf(SUNKEN_VAULT_CAMPAIGN, DND_DOC, DATE, true),
+    },
+    {
+      label: "Classic Novel",
+      bytes: await renderToBuffer(
+        createElement(NovelDocument, {
+          book: novelBook,
+          readings: [novelReading],
+          date: DATE,
+          chapterLevel: novelBook.chapterLevel,
+          digest: true,
+        }),
+      ),
+    },
+    {
+      label: "Chess Puzzles",
+      bytes: await renderChessPdf(
+        selectChessPuzzles(DATE, { puzzlesPerDay: 2, difficulty: "intermediate" }),
+        "intermediate",
+        DATE,
+        { digest: true },
+      ),
     },
     {
       label: "Crossword",
@@ -325,7 +420,7 @@ async function main() {
       : `  crossword: synthetic fallback grid`,
   );
   console.log(
-    `  PII: none — news / Home Assistant / Kanji are all synthetic (no config, secrets, DB).` +
+    `  PII: none — feeds / news / Home Assistant / Kanji / D&D are synthetic; the novel and chess are public-domain / CC0 (no config, secrets, DB).` +
       (crossword.real ? " The crossword is a real syndicated puzzle." : ""),
   );
 

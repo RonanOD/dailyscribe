@@ -100,6 +100,13 @@ collections:
               - { label: Caption, name: caption, widget: text }
               - { label: Image, name: image, widget: image }
               - { label: "Image Alt Text", name: image_alt, widget: string }
+          - label: "Testimonials (quote readers only with their permission)"
+            name: testimonials
+            widget: list
+            required: false
+            fields:
+              - { label: Quote, name: quote, widget: text }
+              - { label: "Attribution (e.g. a first name, or 'A Classic Novel reader')", name: attribution, widget: string }
           - label: "Final Call to Action"
             name: final_cta
             widget: object
