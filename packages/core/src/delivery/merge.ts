@@ -163,11 +163,14 @@ export async function assembleDigestPdf(
   const backFont = await merged.embedFont(StandardFonts.HelveticaBold);
   const pageNumFont = await merged.embedFont(StandardFonts.Helvetica);
   const BACK_LABEL = "‹  Contents";
-  const BACK_FONT_SIZE = 14;
+  // Kept small and low (Dec 2026): at 14pt, 50pt off the corner, it sat over
+  // the last lines of text on full pages. Its box now ends ~40pt up, below
+  // every renderer's bottom padding.
+  const BACK_FONT_SIZE = 10.5;
   const MARGIN = 24; // bottom-right page-number label
-  const BACK_INSET = 50; // back button — further off the corner than MARGIN
-  const BACK_PAD_X = 14;
-  const BACK_PAD_Y = 10;
+  const BACK_INSET = 24; // back button, same distance from the edge as the page number
+  const BACK_PAD_X = 10;
+  const BACK_PAD_Y = 5;
   const PAGE_NUM_FONT_SIZE = 8;
   const totalPages = merged.getPageCount();
   for (let i = tocPageIndex + 1; i < totalPages; i++) {

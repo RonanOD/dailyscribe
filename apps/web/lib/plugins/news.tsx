@@ -87,7 +87,8 @@ export function freshNewsItems(
 }
 
 const baseStyles = StyleSheet.create({
-  page: { paddingVertical: 48, paddingHorizontal: 56, fontFamily: "Helvetica", color: "#111111" },
+  // Extra bottom room so text never runs under the digest's Contents button.
+  page: { paddingTop: 48, paddingBottom: 64, paddingHorizontal: 56, fontFamily: "Helvetica", color: "#111111" },
   masthead: { fontSize: 26, fontFamily: "Helvetica-Bold", marginBottom: 2 },
   date: { fontSize: 12, color: "#444444", marginBottom: 18 },
   section: { marginBottom: 16 },
@@ -99,12 +100,12 @@ const baseStyles = StyleSheet.create({
     marginBottom: 8,
   },
   item: { marginBottom: 9 },
-  itemTitle: { fontSize: 12.5, fontFamily: "Helvetica-Bold", lineHeight: 1.3 },
+  itemTitle: { fontSize: 11.5, fontFamily: "Helvetica-Bold", lineHeight: 1.3 },
   // Tappable headline: keep e-ink-friendly dark text; underline is the tap affordance.
   itemLink: { color: "#111111", textDecoration: "underline" },
-  // 11pt, up from 9.5 (Dec 2026, after "hard to read on my screen"): A4 is
-  // shrunk to fit the Kindle, so 9.5pt showed at ~8pt on a Scribe, ~4.5pt on a 6" Kindle.
-  itemSummary: { fontSize: 11, color: "#333333", lineHeight: 1.4, marginTop: 2 },
+  // Bigger type is the reader's choice (Text size setting); raising this
+  // default for everyone was tried in Dec 2026 and rendered unevenly.
+  itemSummary: { fontSize: 9.5, color: "#333333", lineHeight: 1.4, marginTop: 2 },
   footer: { position: "absolute", bottom: 24, left: 56, right: 56, fontSize: 8, color: "#888888", textAlign: "center" },
   coffee: { fontSize: 9, color: "#888888", marginBottom: 14 },
 });
@@ -145,11 +146,11 @@ function NewsDocument({
         {!digest && (
           <SupportLine style={styles.coffee} />
         )}
-        {sections.map((section) => (
-          // Sections may break between stories (a whole section no longer fits
-          // a page at the larger text sizes); a story never splits, and a
-          // heading always has room for its first story below it.
-          <View key={section.label} style={styles.section}>
+        {sections.map((section, i) => (
+          // Each section starts on its own page. A long one (likely at the
+          // larger text sizes) continues onto the next page between stories;
+          // a story never splits.
+          <View key={section.label} style={styles.section} break={i > 0}>
             <Text style={styles.sectionTitle} minPresenceAhead={80}>
               {section.label}
             </Text>
