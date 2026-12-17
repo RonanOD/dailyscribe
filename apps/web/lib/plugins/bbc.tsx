@@ -27,8 +27,8 @@ export function fetchBbcSections(cfg: BbcConfig): Promise<NewsSection[]> {
 }
 
 /** Render BBC sections to a PDF buffer. */
-export function renderBbcPdf(sections: NewsSection[], date: Date, digest?: boolean): Promise<Buffer> {
-  return renderNewsPdf("BBC News", sections, date, digest);
+export function renderBbcPdf(sections: NewsSection[], date: Date, digest?: boolean, textScale?: number): Promise<Buffer> {
+  return renderNewsPdf("BBC News", sections, date, digest, textScale);
 }
 
 export const bbcNewsPlugin: ServicePlugin = {
@@ -40,7 +40,7 @@ export const bbcNewsPlugin: ServicePlugin = {
     if (sections.length === 0) {
       throw new Error("No BBC feeds could be fetched — all sources failed or returned empty.");
     }
-    const bytes = await renderBbcPdf(sections, ctx.date, ctx.digest);
+    const bytes = await renderBbcPdf(sections, ctx.date, ctx.digest, ctx.textScale);
     return [
       {
         filename: `bbc-news-${formatIsoDate(ctx.date)}.pdf`,

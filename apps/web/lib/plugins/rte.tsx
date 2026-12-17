@@ -27,8 +27,8 @@ export function fetchRteSections(cfg: RteConfig): Promise<NewsSection[]> {
 }
 
 /** Render RTÉ sections to a PDF buffer. */
-export function renderRtePdf(sections: NewsSection[], date: Date, digest?: boolean): Promise<Buffer> {
-  return renderNewsPdf("RTÉ News", sections, date, digest);
+export function renderRtePdf(sections: NewsSection[], date: Date, digest?: boolean, textScale?: number): Promise<Buffer> {
+  return renderNewsPdf("RTÉ News", sections, date, digest, textScale);
 }
 
 export const rteNewsPlugin: ServicePlugin = {
@@ -40,7 +40,7 @@ export const rteNewsPlugin: ServicePlugin = {
     if (sections.length === 0) {
       throw new Error("No RTÉ feeds could be fetched — all sources failed or returned empty.");
     }
-    const bytes = await renderRtePdf(sections, ctx.date, ctx.digest);
+    const bytes = await renderRtePdf(sections, ctx.date, ctx.digest, ctx.textScale);
     return [
       {
         filename: `rte-news-${formatIsoDate(ctx.date)}.pdf`,

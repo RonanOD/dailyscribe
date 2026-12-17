@@ -10,6 +10,7 @@ import {
   planNovelEdition,
   recordNovelSend,
   resolveNovelPlace,
+  scaleFontSizes,
   type Asset,
   type NovelBlock,
   type NovelBook,
@@ -69,7 +70,9 @@ function Inline({ runs }: { runs: ([string] | [string, 1])[] }) {
   );
 }
 
-function Blocks({ blocks, chapterLevel }: { blocks: NovelBlock[]; chapterLevel: number }) {
+type NovelStyles = typeof styles;
+
+function Blocks({ blocks, chapterLevel, styles }: { blocks: NovelBlock[]; chapterLevel: number; styles: NovelStyles }) {
   let afterBreak = true;
   return (
     <>
@@ -219,8 +222,12 @@ export function NovelDocument(props: {
   chapterLevel: number;
   digest?: boolean;
   done?: { sends: number; token: string };
+  /** Text size multiplier for the reading itself. The Done page keeps its
+   *  fixed layout, since the mail-back reader finds its box by position. */
+  textScale?: number;
 }) {
   const { book, readings, date, digest } = props;
+  const s = scaleFontSizes(styles, props.textScale ?? 1);
   const first = readings[0];
   const last = readings[readings.length - 1];
   const opensOnHeading = first.blocks[0]?.k === "h";
@@ -228,24 +235,24 @@ export function NovelDocument(props: {
   const label = readings.length > 1 ? `Readings ${first.index + 1}-${last.index + 1}` : `Reading ${first.index + 1}`;
   return (
     <Document title={`${book.title} — ${formatIsoDate(date)}`} author="Daily Scribe">
-      <Page size="A4" style={styles.page} wrap>
-        <Text style={styles.title}>{book.title}</Text>
-        <Text style={styles.byline}>
+      <Page size="A4" style={s.page} wrap>
+        <Text style={s.title}>{book.title}</Text>
+        <Text style={s.byline}>
           {book.author}
           {book.translator ? `, translated by ${book.translator}` : ""}
         </Text>
-        <Text style={styles.meta}>
+        <Text style={s.meta}>
           {dateLabel(date)} · {label} of {book.readings} · about {Math.round(readings.reduce((n, r) => n + r.words, 0) / 250)} minutes
         </Text>
         {!digest && (
-          <SupportLine style={styles.coffee} />
+          <SupportLine style={s.coffee} />
         )}
-        <View style={styles.rule} />
-        {!opensOnHeading && first.heading && <Text style={styles.continued}>Continuing {first.heading}</Text>}
+        <View style={s.rule} />
+        {!opensOnHeading && first.heading && <Text style={s.continued}>Continuing {first.heading}</Text>}
         {readings.map((r) => (
-          <Blocks key={r.index} blocks={r.blocks} chapterLevel={props.chapterLevel} />
+          <Blocks key={r.index} blocks={r.blocks} chapterLevel={props.chapterLevel} styles={s} />
         ))}
-        <Text style={styles.endNote}>{isEnd ? "The End." : props.done ? "Continued once you mark this reading done." : "Continued tomorrow."}</Text>
+        <Text style={s.endNote}>{isEnd ? "The End." : props.done ? "Continued once you mark this reading done." : "Continued tomorrow."}</Text>
         <Footer book={book} digest={digest} />
       </Page>
       {props.done && (
@@ -286,7 +293,7 @@ export const novelPlugin: ServicePlugin = {
       const readings = await loadNovelReadings(book.id, plan.start, plan.count);
       const done = config.mode === "repeat" ? { sends: plan.sends, token: novelDoneToken(progress.inboundToken, plan.start) } : undefined;
       bytes = await renderToBuffer(
-        <NovelDocument book={book} readings={readings} date={ctx.date} chapterLevel={book.chapterLevel} digest={ctx.digest} done={done} />,
+        <NovelDocument book={book} readings={readings} date={ctx.date} chapterLevel={book.chapterLevel} digest={ctx.digest} done={done} textScale={ctx.textScale} />,
       );
     }
 

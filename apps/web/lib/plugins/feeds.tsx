@@ -80,7 +80,7 @@ export const feedsPlugin: ServicePlugin = {
     }
     // Nothing new since yesterday: no edition today, rather than an empty one.
     if (sections.length === 0) return [];
-    const bytes = await renderNewsPdf(MASTHEAD, sections, ctx.date, ctx.digest);
+    const bytes = await renderNewsPdf(MASTHEAD, sections, ctx.date, ctx.digest, ctx.textScale);
     return [{ filename: `your-feeds-${formatIsoDate(ctx.date)}.pdf`, contentType: "application/pdf", bytes }];
   },
 };

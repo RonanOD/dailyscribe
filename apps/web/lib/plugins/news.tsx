@@ -1,4 +1,4 @@
-import { formatIsoDate, pickFreshItems } from "@dailyscribe/core";
+import { formatIsoDate, pickFreshItems, scaleFontSizes } from "@dailyscribe/core";
 import { Document, Link, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import { parseFeed, pdfSafe, toPlainText, type FeedItem } from "@/lib/feed-parse";
 import { SupportLine } from "./support-line";
@@ -86,7 +86,7 @@ export function freshNewsItems(
   return pickFreshItems(items, now, max, opts).map(toNewsItem);
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   page: { paddingVertical: 48, paddingHorizontal: 56, fontFamily: "Helvetica", color: "#111111" },
   masthead: { fontSize: 26, fontFamily: "Helvetica-Bold", marginBottom: 2 },
   date: { fontSize: 12, color: "#444444", marginBottom: 18 },
@@ -99,10 +99,12 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   item: { marginBottom: 9 },
-  itemTitle: { fontSize: 11.5, fontFamily: "Helvetica-Bold", lineHeight: 1.3 },
+  itemTitle: { fontSize: 12.5, fontFamily: "Helvetica-Bold", lineHeight: 1.3 },
   // Tappable headline: keep e-ink-friendly dark text; underline is the tap affordance.
   itemLink: { color: "#111111", textDecoration: "underline" },
-  itemSummary: { fontSize: 9.5, color: "#333333", lineHeight: 1.4, marginTop: 2 },
+  // 11pt, up from 9.5 (Dec 2026, after "hard to read on my screen"): A4 is
+  // shrunk to fit the Kindle, so 9.5pt showed at ~8pt on a Scribe, ~4.5pt on a 6" Kindle.
+  itemSummary: { fontSize: 11, color: "#333333", lineHeight: 1.4, marginTop: 2 },
   footer: { position: "absolute", bottom: 24, left: 56, right: 56, fontSize: 8, color: "#888888", textAlign: "center" },
   coffee: { fontSize: 9, color: "#888888", marginBottom: 14 },
 });
@@ -126,12 +128,15 @@ function NewsDocument({
   sections,
   date,
   digest,
+  textScale = 1,
 }: {
   masthead: string;
   sections: NewsSection[];
   date: Date;
   digest?: boolean;
+  textScale?: number;
 }) {
+  const styles = scaleFontSizes(baseStyles, textScale);
   return (
     <Document title={`${masthead} — ${formatIsoDate(date)}`} author="Daily Scribe">
       <Page size="A4" style={styles.page} wrap>
@@ -141,8 +146,13 @@ function NewsDocument({
           <SupportLine style={styles.coffee} />
         )}
         {sections.map((section) => (
-          <View key={section.label} style={styles.section} wrap={false}>
-            <Text style={styles.sectionTitle}>{section.label}</Text>
+          // Sections may break between stories (a whole section no longer fits
+          // a page at the larger text sizes); a story never splits, and a
+          // heading always has room for its first story below it.
+          <View key={section.label} style={styles.section}>
+            <Text style={styles.sectionTitle} minPresenceAhead={80}>
+              {section.label}
+            </Text>
             {section.items.map((item, i) => (
               <View key={i} style={styles.item} wrap={false}>
                 {item.link ? (
@@ -175,6 +185,9 @@ export async function renderNewsPdf(
   sections: NewsSection[],
   date: Date,
   digest?: boolean,
+  textScale?: number,
 ): Promise<Buffer> {
-  return renderToBuffer(<NewsDocument masthead={masthead} sections={sections} date={date} digest={digest} />);
+  return renderToBuffer(
+    <NewsDocument masthead={masthead} sections={sections} date={date} digest={digest} textScale={textScale} />,
+  );
 }

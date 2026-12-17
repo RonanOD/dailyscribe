@@ -179,7 +179,11 @@ See `SETUP.md` for environment variables, Atlas/Vercel setup, and end-to-end ver
       them, after two "too much to read" leavers in a day: it switches everything off with
       `subscriptions.resumeAt` + a `disabledReason` banner, the dispatch cron switches it back on
       (`resumeBreaks`), and "Resume now" ends it early. New news subscriptions default to 5 stories
-      per feed, down from 9. **"What's new" pages (Oct 2026):** while an
+      per feed, down from 9. Then a **Text size** setting (Standard / Large 1.25× / Extra large 1.5×,
+      `users.textSize`, `packages/core/src/text-size.ts`) after a "hard to read on my screen" leaver:
+      every PDF is A4, shrunk to fit the Kindle, so small type is tiny on a 6" device. It scales
+      flowing-text pages only (news, feeds, novel reading, HA, the D&D story page); grids, boards and
+      mail-back forms keep fixed coordinates. News summaries also went from 9.5 to 11pt for everyone. **"What's new" pages (Oct 2026):** while an
       entry in `EDITION_ANNOUNCEMENTS` (`packages/core/src/announcements.ts`) is running, each
       user's next scheduled edition opens with a one-page announcement of the items that apply to
       them (new sections they don't have, or news for ones they do), once per existing subscriber

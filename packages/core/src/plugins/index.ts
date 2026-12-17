@@ -23,6 +23,10 @@ export interface RunContext {
    *  edition. Lets a plugin that only prints what's new (Your Feeds) show
    *  recent content anyway, so a test on a quiet day isn't empty. */
   preview?: boolean;
+  /** Font-size multiplier from the user's Text size setting (1 when unset).
+   *  Only flowing-text pages use it: grids, boards and mail-back forms keep
+   *  their fixed layout, since the readers find tick boxes by position. */
+  textScale?: number;
 }
 
 /**

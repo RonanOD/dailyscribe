@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import type { TextSize } from "@dailyscribe/core";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { BBC_FEEDS } from "@/lib/bbc-feeds";
 import { CBC_FEEDS, CBC_REGIONS } from "@/lib/cbc-feeds";
@@ -159,6 +160,8 @@ interface Props {
    *  implicit — whichever services are enabled elsewhere — so there's no
    *  separate config to pass here. */
   digestEnabled?: boolean;
+  /** The account-wide Text size setting (users.textSize). */
+  textSize?: TextSize;
   configured?: { ha: boolean; haUrl?: string };
   /** Set when delivery to this user's Kindle address bounced hard or was marked
    *  as spam and the system auto-disabled their services (see the
@@ -200,6 +203,7 @@ export function DashboardForm({
   novel,
   novelBooks = [],
   digestEnabled: initialDigestEnabled,
+  textSize: initialTextSize = "standard",
   configured,
   deliveryAlert,
   afterFields,
@@ -382,6 +386,8 @@ export function DashboardForm({
   // Digest State — "send all enabled services as one PDF", using the same
   // shared delivery time/timezone/kindle email as everything else.
   const [digestEnabled, setDigestEnabled] = useState(initialDigestEnabled ?? false);
+  const [textSize, setTextSize] = useState<TextSize>(initialTextSize);
+  const [baseTextSize, setBaseTextSize] = useState<TextSize>(initialTextSize);
 
   // Baseline reference snapshot to compare dirty status against
   const [baseKindle, setBaseKindle] = useState(initialKindleEmail);
@@ -464,6 +470,7 @@ export function DashboardForm({
     novelEnabled !== baseNovel.enabled;
 
   const isDigestDirty = digestEnabled !== baseDigestEnabled;
+  const isTextSizeDirty = textSize !== baseTextSize;
 
   const isDirty =
     isKindleDirty ||
@@ -479,14 +486,15 @@ export function DashboardForm({
     isChessDirty ||
     isFeedsDirty ||
     isNovelDirty ||
-    isDigestDirty;
+    isDigestDirty ||
+    isTextSizeDirty;
 
   const tabs: TabDef[] = [
     {
       key: "delivery",
       label: "Delivery",
       icon: "📬",
-      dirty: isKindleDirty || isDeliveryDirty || isDigestDirty,
+      dirty: isKindleDirty || isDeliveryDirty || isDigestDirty || isTextSizeDirty,
     },
     { key: "feeds", ...tabMeta("feeds"), dirty: isFeedsDirty },
     { key: "rte", ...tabMeta("rte"), dirty: isRteDirty },
@@ -702,6 +710,12 @@ export function DashboardForm({
         enabled: digestEnabled,
       });
 
+      // 12. Text size (account-wide, on the user rather than each subscription).
+      if (isTextSizeDirty) {
+        await postJson("/api/account/text-size", { size: textSize });
+        setBaseTextSize(textSize);
+      }
+
       // Update baseline snapshots
       setBaseKindle(kindleEmail.trim());
       setBaseDelivery({ time: deliveryTime, timezone: deliveryTz });
@@ -816,6 +830,23 @@ export function DashboardForm({
               />
               Send all selected Daily Scribe services as a single PDF
             </label>
+          </div>
+
+          <div className="field">
+            <label htmlFor="delivery-text-size">Text size</label>
+            <select
+              id="delivery-text-size"
+              value={textSize}
+              onChange={(e) => setTextSize(e.target.value as TextSize)}
+            >
+              <option value="standard">Standard</option>
+              <option value="large">Large</option>
+              <option value="xlarge">Extra large</option>
+            </select>
+            <p className="hint">
+              For news, Your Feeds, the Classic Novel, Home Assistant and D&amp;D. Try Large on a 6&quot; or 7&quot;
+              Kindle. Crosswords, chess and kanji keep their layout.
+            </p>
           </div>
 
           {digestEnabled && (

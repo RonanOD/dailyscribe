@@ -48,7 +48,14 @@ export interface AppUser {
   /** Product announcements already sent, by key: emails from apps/web/scripts/announce.mjs,
    *  and "edition:<id>" for an in-edition "What's new" page (announcements.ts). */
   announcements?: Record<string, Date>;
+  /** Reading size for the flowing-text pages of every edition (see text-size.ts). Missing = "standard". */
+  textSize?: TextSize;
 }
+
+/** Text size choices on the dashboard. Each is a multiplier on font sizes in
+ *  the text-heavy renderers; fixed-layout pages (grids, boards, mail-back
+ *  forms) ignore it. */
+export type TextSize = "standard" | "large" | "xlarge";
 
 /** Activation emails for users who stalled before their first delivery:
  *  - `reinvite`: one-off resend to invitees who never signed in.

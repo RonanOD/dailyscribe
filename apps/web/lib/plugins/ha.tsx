@@ -1,4 +1,4 @@
-import { formatIsoDate, type Asset, type RunContext, type ServicePlugin } from "@dailyscribe/core";
+import { formatIsoDate, scaleFontSizes, type Asset, type RunContext, type ServicePlugin } from "@dailyscribe/core";
 import {
   Document,
   Line,
@@ -468,7 +468,7 @@ export function extractHaSummaryData(
 }
 
 // React-PDF Stylesheet
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   page: { paddingVertical: 40, paddingHorizontal: 48, fontFamily: "Helvetica", color: "#111111" },
   masthead: { fontSize: 24, fontFamily: "Helvetica-Bold", marginBottom: 2 },
   date: { fontSize: 11, color: "#444444", marginBottom: 14 },
@@ -504,7 +504,18 @@ const styles = StyleSheet.create({
 // "Page X of Y" (only correct relative to its own PDF) since a digest
 // bundle gets one correct page count drawn across the whole assembled
 // document instead.
-export function HaDocument({ data, date, digest }: { data: HaSummaryData; date: Date; digest?: boolean }) {
+export function HaDocument({
+  data,
+  date,
+  digest,
+  textScale = 1,
+}: {
+  data: HaSummaryData;
+  date: Date;
+  digest?: boolean;
+  textScale?: number;
+}) {
+  const styles = scaleFontSizes(baseStyles, textScale);
   const width = 500;
   const height = 110;
   const padL = 30;
@@ -666,8 +677,8 @@ export function HaDocument({ data, date, digest }: { data: HaSummaryData; date: 
   );
 }
 
-export async function renderHaPdf(data: HaSummaryData, date: Date, digest?: boolean): Promise<Buffer> {
-  return renderToBuffer(<HaDocument data={data} date={date} digest={digest} />);
+export async function renderHaPdf(data: HaSummaryData, date: Date, digest?: boolean, textScale?: number): Promise<Buffer> {
+  return renderToBuffer(<HaDocument data={data} date={date} digest={digest} textScale={textScale} />);
 }
 
 export const haSummaryPlugin: ServicePlugin = {
@@ -716,7 +727,7 @@ export const haSummaryPlugin: ServicePlugin = {
       ctx.date,
     );
 
-    const bytes = await renderHaPdf(summaryData, ctx.date, ctx.digest);
+    const bytes = await renderHaPdf(summaryData, ctx.date, ctx.digest, ctx.textScale);
     return [
       {
         filename: `home-status-${formatIsoDate(ctx.date)}.pdf`,

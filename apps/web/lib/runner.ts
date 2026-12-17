@@ -30,6 +30,7 @@ import {
   type DispatchAttempt,
   type EditionAnnouncement,
   type Subscription,
+  textScaleFor,
 } from "@dailyscribe/core";
 import { ObjectId } from "mongodb";
 import { bbcNewsPlugin } from "@/lib/plugins/bbc";
@@ -107,6 +108,14 @@ function localParts(now: Date, timeZone: string): LocalParts {
   };
 }
 
+/** The user's Text size setting as a font multiplier (1 if unset). */
+async function userTextScale(userId: string): Promise<number> {
+  if (!ObjectId.isValid(userId)) return 1;
+  const { users } = await collections();
+  const user = await users.findOne({ _id: new ObjectId(userId) }, { projection: { textSize: 1 } });
+  return textScaleFor(user?.textSize);
+}
+
 interface DigestSectionResult {
   sections: DigestSection[];
   /** Labels of members that were enabled but threw while rendering — kept
@@ -139,6 +148,7 @@ async function collectDigestSections(
   utcMidnight: Date,
   secrets: Record<string, string>,
   preview: boolean,
+  textScale: number,
 ): Promise<DigestSectionResult> {
   const { subscriptions } = await collections();
   const sections: DigestSection[] = [];
@@ -156,6 +166,7 @@ async function collectDigestSections(
         secrets,
         digest: true,
         preview,
+        textScale,
       });
       if (memberAssets.length === 0) {
         emptyCount++;
@@ -292,6 +303,7 @@ export async function runSubscription(
     const secretDocs = await userSecrets.find({ userId: sub.userId }).toArray();
     const secrets: Record<string, string> = {};
     for (const doc of secretDocs) secrets[doc.provider] = decryptSecret(doc.data);
+    const textScale = await userTextScale(sub.userId);
 
     let assets: Asset[];
     let noteSuffix = "";
@@ -303,6 +315,7 @@ export async function runSubscription(
         utcMidnight,
         secrets,
         Boolean(opts.force),
+        textScale,
       );
       if (sections.length === 0 && failedLabels.length === 0 && emptyCount > 0) {
         return await nothingToSend(subscriptionId, sub.service, attempt && key, now);
@@ -346,6 +359,7 @@ export async function runSubscription(
         config: sub.config,
         secrets,
         preview: Boolean(opts.force),
+        textScale,
       });
       if (assets.length === 0) return await nothingToSend(subscriptionId, sub.service, attempt && key, now);
       const whatsNew = await announcementPage(sub.userId, now, Boolean(attempt));

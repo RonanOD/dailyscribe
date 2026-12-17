@@ -27,8 +27,8 @@ export function fetchCbcSections(cfg: CbcConfig): Promise<NewsSection[]> {
 }
 
 /** Render CBC sections to a PDF buffer. */
-export function renderCbcPdf(sections: NewsSection[], date: Date, digest?: boolean): Promise<Buffer> {
-  return renderNewsPdf("CBC News", sections, date, digest);
+export function renderCbcPdf(sections: NewsSection[], date: Date, digest?: boolean, textScale?: number): Promise<Buffer> {
+  return renderNewsPdf("CBC News", sections, date, digest, textScale);
 }
 
 export const cbcNewsPlugin: ServicePlugin = {
@@ -40,7 +40,7 @@ export const cbcNewsPlugin: ServicePlugin = {
     if (sections.length === 0) {
       throw new Error("No CBC feeds could be fetched — all sources failed or returned empty.");
     }
-    const bytes = await renderCbcPdf(sections, ctx.date, ctx.digest);
+    const bytes = await renderCbcPdf(sections, ctx.date, ctx.digest, ctx.textScale);
     return [
       {
         filename: `cbc-news-${formatIsoDate(ctx.date)}.pdf`,

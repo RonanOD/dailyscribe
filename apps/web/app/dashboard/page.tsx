@@ -9,6 +9,7 @@ import {
   NOVEL_BOOKS,
   parseNovelConfig,
   isKindleAddress,
+  isTextSize,
   type DndCampaign,
   type BbcNewsConfig,
   type CbcNewsConfig,
@@ -110,12 +111,9 @@ export default async function DashboardPage({
   // First-run: a user with no subscriptions who hasn't finished onboarding is
   // sent to the guided flow. The subscription-count guard means a user who
   // configured services some other way is never redirected.
-  if (allSubs.length === 0) {
-    const user = ObjectId.isValid(userId)
-      ? await users.findOne({ _id: new ObjectId(userId) })
-      : null;
-    if (!user?.onboardedAt) redirect("/onboarding");
-  }
+  const user = ObjectId.isValid(userId) ? await users.findOne({ _id: new ObjectId(userId) }) : null;
+  if (allSubs.length === 0 && !user?.onboardedAt) redirect("/onboarding");
+  const textSize = isTextSize(user?.textSize) ? user.textSize : "standard";
 
   const subByService = new Map(allSubs.map((s) => [s.service, s]));
   const cbcSub = subByService.get("cbc") ?? null;
@@ -221,6 +219,7 @@ export default async function DashboardPage({
         novelBooks={NOVEL_BOOKS.map((b) => ({ id: b.id, title: b.title, author: b.author, readings: b.readings }))}
         feeds={feedsSub ? { config: feedsSub.config as CustomFeedsConfig, enabled: feedsSub.enabled } : null}
         digestEnabled={digestSub?.enabled ?? false}
+        textSize={textSize}
         configured={configured}
         deliveryAlert={disabledSub?.disabledReason ?? undefined}
         afterFields={

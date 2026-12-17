@@ -6,6 +6,7 @@ import {
   getOrCreateDndCampaign,
   hpPerLevel,
   proficiencyBonus,
+  scaleFontSizes,
   type Asset,
   type DndCampaign,
   type DndCampaignDefinition,
@@ -300,41 +301,46 @@ function AdventurePage({
   campaignDoc,
   date,
   digest,
+  textScale = 1,
 }: {
   campaign: DndCampaignDefinition;
   campaignDoc: DndCampaign;
   date: Date;
   digest?: boolean;
+  textScale?: number;
 }) {
+  // Only this story page follows the Text size setting; the move page that
+  // follows keeps fixed coordinates for the mail-back reader.
+  const s = scaleFontSizes(styles, textScale);
   const { gameState, turnLog } = campaignDoc;
   const node = campaign.nodes[gameState.currentNode];
   const lastTurn: DndTurnLogEntry | undefined = turnLog[turnLog.length - 1];
 
   return (
-    <Page size="A4" style={styles.page} wrap>
-      <Text style={styles.masthead}>{campaign.campaignName}</Text>
-      <Text style={styles.date}>{formatLongDate(date)}</Text>
+    <Page size="A4" style={s.page} wrap>
+      <Text style={s.masthead}>{campaign.campaignName}</Text>
+      <Text style={s.date}>{formatLongDate(date)}</Text>
       {!digest && (
-        <SupportLine style={styles.coffee} />
+        <SupportLine style={s.coffee} />
       )}
       <MailBackNote verb="Mark your move below" />
 
-      <Text style={styles.h2}>{node.title}</Text>
-      <Text style={styles.body}>{node.description}</Text>
+      <Text style={s.h2}>{node.title}</Text>
+      <Text style={s.body}>{node.description}</Text>
       <RoomExits campaign={campaign} node={node} discoveredNodes={gameState.discoveredNodes} />
 
       {lastTurn && (
-        <View style={styles.echoBox}>
-          <Text style={styles.echoLabel}>Last move, as I read it</Text>
-          <Text style={styles.echoText}>{lastTurn.read || "(no notes read)"}</Text>
-          <Text style={[styles.echoText, { marginTop: 4 }]}>{lastTurn.result}</Text>
+        <View style={s.echoBox}>
+          <Text style={s.echoLabel}>Last move, as I read it</Text>
+          <Text style={s.echoText}>{lastTurn.read || "(no notes read)"}</Text>
+          <Text style={[s.echoText, { marginTop: 4 }]}>{lastTurn.result}</Text>
         </View>
       )}
 
-      <Text style={styles.h2}>Encounter</Text>
+      <Text style={s.h2}>Encounter</Text>
       <LivingEncounter node={node} monsterHp={gameState.monsterHp} />
       {node.monsters.some((m) => (gameState.monsterHp[m.id] ?? m.hp) > 0) && (
-        <Text style={[styles.hint, { marginTop: 4 }]}>
+        <Text style={[s.hint, { marginTop: 4 }]}>
           You roll for the monster too — nothing here rolls its own dice. Its attack (shown above) is a d20 + that
           bonus vs. your Armor Class (character sheet, next page); on a hit, roll its damage die and write the
           total in Damage Taken. That happens most turns — the exceptions are a successful Sneak, or finishing off
@@ -344,7 +350,7 @@ function AdventurePage({
         </Text>
       )}
 
-      <Text style={styles.h2}>Map</Text>
+      <Text style={s.h2}>Map</Text>
       <MapSvg campaign={campaign} gameState={gameState} />
 
       <RefFooter inboundToken={campaignDoc.inboundToken} digest={digest} />
@@ -605,11 +611,13 @@ function DndDocument({
   campaignDoc,
   date,
   digest,
+  textScale,
 }: {
   campaign: DndCampaignDefinition;
   campaignDoc: DndCampaign;
   date: Date;
   digest?: boolean;
+  textScale?: number;
 }) {
   const status = campaignDoc.gameState.status;
   return (
@@ -619,7 +627,7 @@ function DndDocument({
       {status === "dead" && <NextAdventurePage campaign={campaign} campaignDoc={campaignDoc} digest={digest} mode="dead" />}
       {status === "active" && (
         <>
-          <AdventurePage campaign={campaign} campaignDoc={campaignDoc} date={date} digest={digest} />
+          <AdventurePage campaign={campaign} campaignDoc={campaignDoc} date={date} digest={digest} textScale={textScale} />
           <MovePage campaign={campaign} campaignDoc={campaignDoc} digest={digest} />
         </>
       )}
@@ -627,8 +635,16 @@ function DndDocument({
   );
 }
 
-export async function renderDndPdf(campaign: DndCampaignDefinition, campaignDoc: DndCampaign, date: Date, digest?: boolean): Promise<Buffer> {
-  return renderToBuffer(<DndDocument campaign={campaign} campaignDoc={campaignDoc} date={date} digest={digest} />);
+export async function renderDndPdf(
+  campaign: DndCampaignDefinition,
+  campaignDoc: DndCampaign,
+  date: Date,
+  digest?: boolean,
+  textScale?: number,
+): Promise<Buffer> {
+  return renderToBuffer(
+    <DndDocument campaign={campaign} campaignDoc={campaignDoc} date={date} digest={digest} textScale={textScale} />,
+  );
 }
 
 export const dndPlugin: ServicePlugin = {
@@ -637,7 +653,7 @@ export const dndPlugin: ServicePlugin = {
   async run(ctx: RunContext): Promise<Asset[]> {
     const campaignDoc = await getOrCreateDndCampaign(ctx.userId);
     const campaign = getDndCampaign(campaignDoc.gameState.campaignId);
-    const bytes = await renderDndPdf(campaign, campaignDoc, ctx.date, ctx.digest);
+    const bytes = await renderDndPdf(campaign, campaignDoc, ctx.date, ctx.digest, ctx.textScale);
     return [
       {
         filename: `dnd-${formatIsoDate(ctx.date)}.pdf`,
