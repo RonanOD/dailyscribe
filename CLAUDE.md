@@ -48,7 +48,8 @@ emailed to the owner's Kindle, on multi-tenant-ready foundations — is built an
   link to `my.dailyscribe.ca/start?ref=…`, which keeps the ref (the page's `?ref=`, else the
   referring host) in a cookie that `events.createUser` stamps on `users.ref` + `createdAt`;
   the daily `signup-report` lists new accounts by source. The old waitlist
-  (`POST /api/waitlist`, `approve-waitlist.mjs`) still works but nothing links to it. All three providers set
+  endpoint (`POST /api/waitlist`) was retired in Dec 2026 (it answers 410 with a sign-up link)
+  after bots started posting junk to it; `approve-waitlist.mjs` still manages past rows and nudges. All three providers set
   `allowDangerousEmailAccountLinking` (each verifies the address) so a seeded stub / second
   method attaches cleanly.
 - **Scheduling:** a **Cloudflare Worker cron trigger** (`workers/dispatch-cron`) hits
@@ -183,7 +184,7 @@ See `SETUP.md` for environment variables, Atlas/Vercel setup, and end-to-end ver
       `users.textSize`, `packages/core/src/text-size.ts`) after a "hard to read on my screen" leaver:
       every PDF is A4, shrunk to fit the Kindle, so small type is tiny on a 6" device. It scales
       flowing-text pages only (news, feeds, novel reading, HA, the D&D story page); grids, boards and
-      mail-back forms keep fixed coordinates. News summaries also went from 9.5 to 11pt for everyone. **"What's new" pages (Oct 2026):** while an
+      mail-back forms keep fixed coordinates. (A bigger default news size was tried and reverted: it rendered unevenly, because the PDFs use non-embedded standard fonts.) **"What's new" pages (Oct 2026):** while an
       entry in `EDITION_ANNOUNCEMENTS` (`packages/core/src/announcements.ts`) is running, each
       user's next scheduled edition opens with a one-page announcement of the items that apply to
       them (new sections they don't have, or news for ones they do), once per existing subscriber
