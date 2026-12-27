@@ -1,4 +1,4 @@
-import { formatIsoDate, scaleFontSizes, type Asset, type RunContext, type ServicePlugin } from "@dailyscribe/core";
+import { assertPublicHttpUrl, formatIsoDate, scaleFontSizes, type Asset, type RunContext, type ServicePlugin } from "@dailyscribe/core";
 import {
   Document,
   Line,
@@ -80,9 +80,18 @@ export interface HaForecastItem {
 // API Callers
 async function haFetch<T>(baseUrl: string, token: string, path: string, options: RequestInit = {}): Promise<T> {
   const url = `${baseUrl}${path}`;
+  // Re-check on every run, not only when the URL is saved: the address a
+  // hostname resolves to can change later. Redirects are refused outright,
+  // since following one could land on a private address unchecked.
+  try {
+    await assertPublicHttpUrl(url);
+  } catch (err) {
+    throw new Error(`Home Assistant URL rejected: ${err instanceof Error ? err.message : String(err)}`);
+  }
   try {
     const res = await fetch(url, {
       ...options,
+      redirect: "manual",
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
@@ -90,6 +99,11 @@ async function haFetch<T>(baseUrl: string, token: string, path: string, options:
       },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
+    if (res.status >= 300 && res.status < 400) {
+      throw new Error(
+        `Home Assistant API ${path} redirected (HTTP ${res.status}). Use the final address on the dashboard, e.g. https:// instead of http://.`,
+      );
+    }
     if (!res.ok) {
       if (res.status === 401) {
         throw new Error(`Home Assistant HTTP 401 Unauthorized — check your Access Token.`);

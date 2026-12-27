@@ -1,5 +1,5 @@
 import { lookup } from "node:dns/promises";
-import { isIP } from "node:net";
+import { BlockList, isIP } from "node:net";
 
 /** How a hostname is resolved to IPs. Injectable so the guard can be unit-tested. */
 export type HostResolver = (host: string) => Promise<string[]>;
@@ -10,37 +10,55 @@ const defaultResolver: HostResolver = async (host) => {
 };
 
 /**
+ * Address space a server-side fetch of a user-supplied URL must never reach.
+ * Node's BlockList parses every spelling of an address, so IPv4-mapped IPv6
+ * in hex ("::ffff:a9fe:a9fe", which is 169.254.169.254) is matched against
+ * the IPv4 rules. A hand-rolled string check missed that form, and a prober
+ * used it in Dec 2026.
+ */
+const BLOCKED = new BlockList();
+for (const [net, prefix] of [
+  ["0.0.0.0", 8], // "this network"
+  ["10.0.0.0", 8],
+  ["100.64.0.0", 10], // carrier-grade NAT
+  ["127.0.0.0", 8], // loopback
+  ["169.254.0.0", 16], // link-local, incl. the 169.254.169.254 metadata endpoint
+  ["172.16.0.0", 12],
+  ["192.0.0.0", 24], // IETF protocol assignments
+  ["192.168.0.0", 16],
+  ["198.18.0.0", 15], // benchmarking
+  ["224.0.0.0", 3], // multicast, reserved, broadcast (224/4 + 240/4)
+] as const) {
+  BLOCKED.addSubnet(net, prefix, "ipv4");
+}
+for (const [net, prefix] of [
+  ["::", 96], // unspecified, loopback, and deprecated IPv4-compatible (::a.b.c.d)
+  ["64:ff9b::", 96], // NAT64, which embeds an IPv4 address
+  ["64:ff9b:1::", 48], // local-use NAT64
+  ["100::", 64], // discard
+  ["2001:db8::", 32], // documentation
+  ["2002::", 16], // 6to4, which embeds an IPv4 address
+  ["fc00::", 7], // unique-local
+  ["fe80::", 10], // link-local
+  ["fec0::", 10], // deprecated site-local
+  ["ff00::", 8], // multicast
+] as const) {
+  BLOCKED.addSubnet(net, prefix, "ipv6");
+}
+
+/**
  * True for IPs that must never be reachable from a server-side fetch of a
- * user-supplied URL: loopback, RFC-1918 private space, link-local (incl. the
- * 169.254.169.254 cloud metadata endpoint), carrier-grade NAT, and the IPv6
- * equivalents (plus IPv4-mapped IPv6).
+ * user-supplied URL: loopback, private, link-local (incl. the cloud metadata
+ * endpoint), CGNAT, multicast and reserved space, in IPv4 and every IPv6 form
+ * (IPv4-mapped, IPv4-compatible, NAT64, 6to4). Anything that isn't a valid IP
+ * counts as private: refuse rather than guess.
  */
 export function isPrivateIp(ip: string): boolean {
-  const v = ip.toLowerCase();
-
-  // IPv4-mapped IPv6, e.g. "::ffff:10.0.0.1" — evaluate the embedded v4 address.
-  const mapped = v.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-  if (mapped) return isPrivateIp(mapped[1]);
-
-  if (isIP(ip) === 6) {
-    if (v === "::1" || v === "::") return true;
-    if (v.startsWith("fc") || v.startsWith("fd")) return true; // fc00::/7 unique-local
-    if (v.startsWith("fe8") || v.startsWith("fe9") || v.startsWith("fea") || v.startsWith("feb"))
-      return true; // fe80::/10 link-local
-    return false;
-  }
-
-  const octets = ip.split(".").map((n) => Number(n));
-  if (octets.length !== 4 || octets.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) {
-    return true; // unparseable — refuse rather than guess
-  }
-  const [a, b] = octets;
-  if (a === 0 || a === 10 || a === 127) return true;
-  if (a === 169 && b === 254) return true; // link-local + metadata
-  if (a === 172 && b >= 16 && b <= 31) return true;
-  if (a === 192 && b === 168) return true;
-  if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT 100.64/10
-  return false;
+  const addr = ip.replace(/^\[|\]$/g, "").replace(/%.*$/, ""); // brackets, zone id
+  const family = isIP(addr);
+  if (family === 4) return BLOCKED.check(addr, "ipv4");
+  if (family === 6) return BLOCKED.check(addr, "ipv6");
+  return true;
 }
 
 /**

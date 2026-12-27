@@ -20,6 +20,38 @@ describe("isPrivateIp", () => {
     }
     expect(isPrivateIp("2606:4700:4700::1111")).toBe(false);
   });
+
+  it("flags IPv4 hidden in IPv6, however it's spelled", () => {
+    // URL parsing turns [::ffff:169.254.169.254] into this hex form; a prober used it.
+    for (const ip of [
+      "::ffff:a9fe:a9fe", // 169.254.169.254
+      "::ffff:7f00:1", // 127.0.0.1
+      "::ffff:127.0.0.1",
+      "::7f00:1", // IPv4-compatible
+      "64:ff9b::7f00:1", // NAT64
+      "2002:7f00:1::", // 6to4
+      "[::ffff:a9fe:a9fe]",
+      "::",
+      "ff02::1",
+    ]) {
+      expect(isPrivateIp(ip), ip).toBe(true);
+    }
+    expect(isPrivateIp("::ffff:8.8.8.8")).toBe(false);
+  });
+
+  it("flags reserved and multicast IPv4, and anything that isn't an IP", () => {
+    for (const ip of ["224.0.0.1", "255.255.255.255", "198.18.0.1", "192.0.0.8", "not-an-ip", ""]) {
+      expect(isPrivateIp(ip), ip).toBe(true);
+    }
+  });
+});
+
+describe("assertPublicHttpUrl with IPv6 literals", () => {
+  it("rejects IPv4-mapped metadata and loopback addresses", async () => {
+    for (const url of ["http://[::ffff:a9fe:a9fe]/", "http://[::ffff:169.254.169.254]/", "http://[::ffff:127.0.0.1]:9001/"]) {
+      await expect(assertPublicHttpUrl(url), url).rejects.toThrow(/public address/);
+    }
+  });
 });
 
 describe("assertPublicHttpUrl", () => {
