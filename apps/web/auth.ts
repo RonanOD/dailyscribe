@@ -1,5 +1,5 @@
 import { MongoDBAdapter } from "@auth/mongodb-adapter";
-import { getDb, getMongoClientPromise } from "@dailyscribe/core";
+import { getDb, getMongoClientPromise, isDisposableEmail } from "@dailyscribe/core";
 import { ObjectId } from "mongodb";
 import NextAuth from "next-auth";
 import { cookies } from "next/headers";
@@ -63,11 +63,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       // scripts/approve-waitlist.mjs). Set ALLOW_NEW_SIGNUPS="true" to open it
       // to anyone. For the email provider this callback also runs before the
       // link is sent, so a non-approved address never receives one.
-      if (process.env.ALLOW_NEW_SIGNUPS === "true") return true;
+      //
+      // Throwaway inboxes can't open a new account (an automated prober made 16
+      // in Dec 2026). Existing accounts still sign in, whatever their domain.
       if (!user.email) return false;
+      const openSignups = process.env.ALLOW_NEW_SIGNUPS === "true";
+      if (openSignups && !isDisposableEmail(user.email)) return true;
       const db = await getDb();
       const existing = await db.collection("users").findOne({ email: user.email });
-      return Boolean(existing);
+      if (existing) return true;
+      return openSignups ? "/?signup=disposable" : false;
     },
     session({ session, user }) {
       if (session.user && user) {
