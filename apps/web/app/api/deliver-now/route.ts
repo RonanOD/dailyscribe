@@ -1,4 +1,4 @@
-import { collections, type ServiceId } from "@dailyscribe/core";
+import { collections, isPausedKindleAddress, KINDLE_PAUSED_MESSAGE, type ServiceId } from "@dailyscribe/core";
 import { NextResponse } from "next/server";
 import { DIGEST_MEMBER_SERVICES } from "@/lib/digest";
 import { runSubscription } from "@/lib/runner";
@@ -30,19 +30,6 @@ export async function POST(req: Request) {
   const userId = await requireUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  // "Send test now" fans out real email from the shared sender — cap it so an
-  // authed user can't loop it and blow through Resend's daily send budget.
-  // The admin is exempt, to test new services without resetting the limit.
-  const limited = (await isAdmin())
-    ? null
-    : await rateLimitAll([{ key: `deliver-now-day:${userId}`, limit: 1, windowMs: 24 * HOUR }]);
-  if (limited && !limited.ok) {
-    return NextResponse.json(
-      { error: "Test sends are restricted to one per day. Try again tomorrow." },
-      { status: 429, headers: { "Retry-After": String(Math.ceil((limited.resetAt.getTime() - Date.now()) / 1000)) } },
-    );
-  }
-
   const body = (await req.json().catch(() => ({}))) as { service?: string };
   let service = SERVICES.includes(body.service as ServiceId) ? (body.service as ServiceId) : "cbc";
 
@@ -59,6 +46,24 @@ export async function POST(req: Request) {
   const sub = await subscriptions.findOne({ userId, service });
   if (!sub) {
     return NextResponse.json({ error: "Save your settings before sending a test." }, { status: 400 });
+  }
+
+  // Ahead of the rate limit, so a refused test doesn't use up the day's one.
+  if (isPausedKindleAddress(sub.config.kindleEmail)) {
+    return NextResponse.json({ error: KINDLE_PAUSED_MESSAGE }, { status: 503 });
+  }
+
+  // "Send test now" fans out real email from the shared sender — cap it so an
+  // authed user can't loop it and blow through Resend's daily send budget.
+  // The admin is exempt, to test new services without resetting the limit.
+  const limited = (await isAdmin())
+    ? null
+    : await rateLimitAll([{ key: `deliver-now-day:${userId}`, limit: 1, windowMs: 24 * HOUR }]);
+  if (limited && !limited.ok) {
+    return NextResponse.json(
+      { error: "Test sends are restricted to one per day. Try again tomorrow." },
+      { status: 429, headers: { "Retry-After": String(Math.ceil((limited.resetAt.getTime() - Date.now()) / 1000)) } },
+    );
   }
 
   const result = await runSubscription(sub, new Date(), { force: true });

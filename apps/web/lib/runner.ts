@@ -12,6 +12,8 @@ import {
   getPdfPageCount,
   getPlugin,
   isKindleAddress,
+  isPausedKindleAddress,
+  KINDLE_PAUSED_MESSAGE,
   markAttemptPaused,
   mergePdfAssets,
   nudgeSenderFromEnv,
@@ -281,9 +283,15 @@ export async function runSubscription(
   now: Date,
   opts: { force?: boolean } = {},
 ): Promise<RunResult> {
+  const subscriptionId = sub._id?.toString() ?? "unknown";
+  // Before claiming or rendering anything, so a paused day isn't recorded as
+  // delivered or failed, and rendering doesn't move a novel or game along.
+  if (isPausedKindleAddress(sub.config.kindleEmail)) {
+    return { subscriptionId, service: sub.service, status: "skipped", error: KINDLE_PAUSED_MESSAGE };
+  }
+
   const { userSecrets, deliveries } = await collections();
   const { isoDate, utcMidnight } = localParts(now, sub.config.timezone);
-  const subscriptionId = sub._id?.toString() ?? "unknown";
   const key: AttemptKey = { userId: sub.userId, service: sub.service, puzzleDate: isoDate };
 
   let attempt: DispatchAttempt | null = null;

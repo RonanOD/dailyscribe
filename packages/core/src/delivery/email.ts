@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { isPausedKindleAddress, KINDLE_PAUSED_MESSAGE } from "../kindle-pause";
 import type { Asset } from "../plugins/index";
 
 export interface DeliverOptions {
@@ -82,6 +83,8 @@ export function createResendDeliverer(config: ResendConfig): Deliverer {
   const resend = new Resend(config.apiKey);
   return {
     async deliver(opts: DeliverOptions): Promise<void> {
+      // Backstop for every caller, scripts included.
+      if (isPausedKindleAddress(opts.to)) throw new Error(KINDLE_PAUSED_MESSAGE);
       assertDeliverable(opts.assets);
       const { error } = await resend.emails.send(buildResendEmail(opts, config.from));
       if (error) {

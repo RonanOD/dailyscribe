@@ -248,8 +248,14 @@ delivery mode on top of these, not a catalog entry of its own.)
 ## Constraints & notes
 - Amazon Kindle requires sender email allowlisting; onboarding guides users to whitelist the
   single address `my@dailyscribe.ca` once (dashboard "Kindle setup" section).
+- **Kindle sends are paused (28 Dec 2026).** Amazon suspended the sender from Send to Kindle on
+  27 Dec (`E012 - Email Throttle Error`), after E010 and E011 warnings on 10 and 21 Dec that landed
+  unread in the `my@` inbound mail. Resend still reports such mail "delivered". While
+  `KINDLE_SENDS_PAUSED` isn't `"false"`, `packages/core/src/kindle-pause.ts` skips every
+  `@kindle.com` send without logging a delivery or attempt; other addresses still go out. Don't
+  work around it with a new or subaddressed sender while Amazon reviews.
 - Watch Resend bounce/complaint metrics and Amazon throttling on the shared sender as users
-  grow; `my+userid@` subaddressing is the escape hatch (same approved sender for Amazon).
+  grow.
 - NYT (and similar) services need the user's own subscription/cookies; respect each source's
   ToS and keep credentials user-scoped.
 

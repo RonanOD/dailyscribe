@@ -3,6 +3,7 @@ export * from "./crypto";
 export * from "./db";
 export * from "./net";
 export * from "./validation";
+export * from "./kindle-pause";
 export * from "./onboarding-nudges";
 export * from "./dispatch-attempts";
 export * from "./account";

@@ -1,4 +1,4 @@
-import { isEmailShaped } from "@dailyscribe/core";
+import { isEmailShaped, isPausedKindleAddress, KINDLE_PAUSED_MESSAGE } from "@dailyscribe/core";
 import { NextResponse } from "next/server";
 import { renderWelcomePdf } from "@/lib/plugins/welcome-page";
 import { rateLimitAll } from "@/lib/rate-limit";
@@ -24,6 +24,10 @@ export async function POST(req: Request) {
   const kindleEmail = (body.kindleEmail ?? "").trim();
   if (!isEmailShaped(kindleEmail)) {
     return NextResponse.json({ error: "Enter a valid Send-to-Kindle email first." }, { status: 400 });
+  }
+
+  if (isPausedKindleAddress(kindleEmail)) {
+    return NextResponse.json({ error: KINDLE_PAUSED_MESSAGE }, { status: 503 });
   }
 
   // Looser than deliver-now's 1/day: a retry after fixing the Approved list or a
