@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { ObjectId } from "mongodb";
-import { collections } from "@dailyscribe/core";
+import { collections, kindleSendsPaused } from "@dailyscribe/core";
 import { auth } from "@/auth";
 import { ONBOARDING_SERVICES } from "@/lib/service-catalog";
 import { OnboardingFlow } from "./onboarding-flow";
@@ -31,7 +31,11 @@ export default async function OnboardingPage() {
           </a>
         </h1>
       </header>
-      <OnboardingFlow email={session.user.email ?? ""} services={ONBOARDING_SERVICES} />
+      <OnboardingFlow
+        email={session.user.email ?? ""}
+        services={ONBOARDING_SERVICES}
+        kindlePaused={kindleSendsPaused()}
+      />
     </main>
   );
 }

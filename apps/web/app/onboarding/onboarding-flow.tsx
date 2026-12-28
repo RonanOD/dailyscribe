@@ -42,9 +42,12 @@ async function postJson(url: string, body: unknown): Promise<Record<string, unkn
 export function OnboardingFlow({
   email,
   services,
+  kindlePaused = false,
 }: {
   email: string;
   services: ServiceCatalogEntry[];
+  /** Kindle sends are paused app-wide (kindle-pause.ts in core). */
+  kindlePaused?: boolean;
 }) {
   const router = useRouter();
   const browserTz =
@@ -168,6 +171,13 @@ export function OnboardingFlow({
       {step === 0 && (
         <section className="section">
           <h2>Where should your edition go?</h2>
+          {kindlePaused && (
+            <div className="alert" role="alert">
+              <strong>Kindle delivery is paused right now.</strong> Amazon has suspended Daily Scribe from Send to
+              Kindle. You can still sign up and get your editions as a PDF in your normal inbox, then switch to
+              your Kindle if deliveries resume.
+            </div>
+          )}
           {email && <p className="hint">Signed in as {email}.</p>}
           <p className="hint">
             Daily Scribe is built for the Kindle Scribe, but every edition is just a PDF attached to an

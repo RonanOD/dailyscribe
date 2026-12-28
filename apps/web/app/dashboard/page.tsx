@@ -9,6 +9,7 @@ import {
   NOVEL_BOOKS,
   parseNovelConfig,
   isKindleAddress,
+  kindleSendsPaused,
   isTextSize,
   type DndCampaign,
   type BbcNewsConfig,
@@ -221,6 +222,7 @@ export default async function DashboardPage({
         digestEnabled={digestSub?.enabled ?? false}
         textSize={textSize}
         configured={configured}
+        kindlePaused={kindleSendsPaused()}
         deliveryAlert={disabledSub?.disabledReason ?? undefined}
         afterFields={
           kanjiSub && (

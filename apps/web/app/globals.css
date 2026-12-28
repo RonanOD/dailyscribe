@@ -115,6 +115,16 @@ a {
   font-size: 0.92rem;
 }
 
+.alert-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* Sign-in card */
 .signin-email {
   display: flex;

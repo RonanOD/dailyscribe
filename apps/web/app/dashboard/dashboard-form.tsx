@@ -9,6 +9,7 @@ import { RTE_FEEDS } from "@/lib/rte-feeds";
 import { SERVICE_CATALOG, getCatalogEntry } from "@/lib/service-catalog";
 import { KindleSetupGuide } from "../onboarding/kindle-setup-guide";
 import { DeliveryFields } from "./delivery-fields";
+import { KindlePausedBanner } from "./kindle-paused-banner";
 import { TabNav, type TabDef } from "./tab-nav";
 
 // The dashboard's HA tab key predates the "ha-summary" service id; keep the key
@@ -168,6 +169,8 @@ interface Props {
    *  resend-events webhook). Shown as a banner so they can fix the address /
    *  approved-sender list and re-enable. */
   deliveryAlert?: string;
+  /** Kindle sends are paused app-wide (kindle-pause.ts in core). */
+  kindlePaused?: boolean;
   /** Server-rendered content (e.g. the Kanji check-in status) shown above the
    *  Save button, so the button stays the last element on the page. */
   afterFields?: ReactNode;
@@ -206,6 +209,7 @@ export function DashboardForm({
   textSize: initialTextSize = "standard",
   configured,
   deliveryAlert,
+  kindlePaused = false,
   afterFields,
 }: Props) {
   const router = useRouter();
@@ -789,6 +793,14 @@ export function DashboardForm({
   return (
     <>
       <TabNav tabs={tabs} active={activeTab} onChange={setTab} />
+
+      {kindlePaused && (
+        <KindlePausedBanner
+          savedEmail={baseKindle}
+          onDeliveryTab={activeTab === "delivery"}
+          openDeliveryTab={() => setTab("delivery")}
+        />
+      )}
 
       {deliveryAlert && (
         <div className="alert" role="alert">
