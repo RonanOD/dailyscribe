@@ -6,6 +6,15 @@ export function isEmailShaped(value: string): boolean {
   return EMAIL_RE.test(value.trim());
 }
 
+/**
+ * Case-insensitive exact matchers for a Mongo `$in`. `config.kindleEmail` keeps
+ * the case the user typed, while `deliveryEvents.to` is stored lowercase, so
+ * looking subscriptions up by a delivery event's address must ignore case.
+ */
+export function emailMatchers(addresses: string[]): RegExp[] {
+  return addresses.map((a) => new RegExp(`^${a.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i"));
+}
+
 /** Amazon's "Send to Kindle" personal-document domains. */
 const KINDLE_DOMAINS = new Set(["kindle.com", "free.kindle.com"]);
 

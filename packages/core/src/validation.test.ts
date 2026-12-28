@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isEmailShaped, isKindleAddress, isDisposableEmail } from "./validation";
+import { emailMatchers, isEmailShaped, isKindleAddress, isDisposableEmail } from "./validation";
 
 describe("isEmailShaped", () => {
   it("accepts ordinary addresses", () => {
@@ -36,5 +36,18 @@ describe("isDisposableEmail", () => {
     for (const e of ["someone@gmail.com", "a@yahoo.com", "a@proton.me", "a@anonaddy.me", "a@gmail.tm", "a@notmaildrop.cc", "no-at-sign"]) {
       expect(isDisposableEmail(e), e).toBe(false);
     }
+  });
+});
+
+describe("emailMatchers", () => {
+  const matches = (stored: string, address: string) => emailMatchers([address]).some((re) => re.test(stored));
+  it("ignores case", () => {
+    expect(matches("Jane.Doe_12@Kindle.com", "jane.doe_12@kindle.com")).toBe(true);
+  });
+  it("matches the whole address literally", () => {
+    expect(matches("janeXdoe@kindle.com", "jane.doe@kindle.com")).toBe(false);
+    expect(matches("xjane@kindle.com", "jane@kindle.com")).toBe(false);
+    expect(matches("jane@kindle.com.au", "jane@kindle.com")).toBe(false);
+    expect(matches("Jane+Tag@kindle.com", "jane+tag@kindle.com")).toBe(true);
   });
 });

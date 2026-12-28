@@ -127,7 +127,8 @@ export async function deleteAccount(userId: string, feedback: LeaveFeedback, now
   if (!user) return;
 
   const subs = await c.subscriptions.find({ userId }).toArray();
-  const kindleEmails = [...new Set(subs.map((s) => s.config.kindleEmail).filter(Boolean))];
+  // deliveryEvents.to is stored lowercase; kindleEmail keeps the case the user typed.
+  const kindleEmails = [...new Set(subs.map((s) => s.config.kindleEmail?.trim().toLowerCase()).filter(Boolean))];
   await c.accountFeedback.insertOne({
     kind: "delete",
     services: subs.filter((s) => s.enabled).map((s) => s.service),

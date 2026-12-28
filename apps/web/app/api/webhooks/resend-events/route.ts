@@ -1,4 +1,4 @@
-import { collections, type DeliveryEventType } from "@dailyscribe/core";
+import { collections, emailMatchers, type DeliveryEventType } from "@dailyscribe/core";
 import type { Filter } from "mongodb";
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
@@ -87,7 +87,7 @@ export async function POST(req: Request) {
           data.bounce?.message ? ` (${data.bounce.message})` : ""
         }. Check the address and that my@dailyscribe.ca is on your Kindle's approved-sender list, then re-enable.`;
     const res = await subscriptions.updateMany(
-      { "config.kindleEmail": { $in: recipients }, enabled: true } as Filter<Subscription>,
+      { "config.kindleEmail": { $in: emailMatchers(recipients) }, enabled: true } as Filter<Subscription>,
       { $set: { enabled: false, disabledReason: reason } },
     );
     disabled = res.modifiedCount;
