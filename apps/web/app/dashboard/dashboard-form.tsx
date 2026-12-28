@@ -154,7 +154,7 @@ interface Props {
   chess?: { config: ChessConfig; enabled: boolean } | null;
   feeds?: { config: FeedsConfig; enabled: boolean } | null;
   /** `status`: a read-only line on how far along the chosen book is. */
-  novel?: { config: NovelConfig; enabled: boolean; status?: string } | null;
+  novel?: { config: NovelConfig & { deliveryTime?: string; timezone?: string; kindleEmail?: string }; enabled: boolean; status?: string } | null;
   /** The book list (server-side catalog), for the picker. */
   novelBooks?: NovelBookOption[];
   /** Whether "send all enabled services as one PDF" is on. Membership is
@@ -240,6 +240,7 @@ export function DashboardForm({
     dnd?.config.kindleEmail ??
     chess?.config.kindleEmail ??
     feeds?.config.kindleEmail ??
+    novel?.config.kindleEmail ??
     "";
   const initialHaUrl = configured?.haUrl ?? "";
 
@@ -254,6 +255,7 @@ export function DashboardForm({
       dnd?.config.deliveryTime ??
       chess?.config.deliveryTime ??
       feeds?.config.deliveryTime ??
+      novel?.config.deliveryTime ??
       "08:00",
     timezone:
       cbc?.config.timezone ??
@@ -265,6 +267,7 @@ export function DashboardForm({
       dnd?.config.timezone ??
       chess?.config.timezone ??
       feeds?.config.timezone ??
+      novel?.config.timezone ??
       browserTz,
   };
 

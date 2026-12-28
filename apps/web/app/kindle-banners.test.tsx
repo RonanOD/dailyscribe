@@ -2,8 +2,13 @@ import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({}),
+  usePathname: () => "/dashboard",
+  useSearchParams: () => new URLSearchParams(),
+}));
 
+import { DashboardForm } from "./dashboard/dashboard-form";
 import { KindlePausedBanner } from "./dashboard/kindle-paused-banner";
 import { OnboardingFlow } from "./onboarding/onboarding-flow";
 
@@ -17,6 +22,23 @@ describe("Kindle pause banners", () => {
     expect(banner("reader@free.kindle.com", false)).toContain("delivery email on the Delivery tab to your normal inbox.");
     expect(banner("reader@example.com", true)).toBe("");
     expect(banner("", true)).toBe("");
+  });
+
+  it("reads the delivery settings of someone whose only service is the novel", () => {
+    const config = {
+      bookId: "a-christmas-carol",
+      pace: 10 as const,
+      mode: "advance" as const,
+      kindleEmail: "reader@kindle.com",
+      deliveryTime: "06:30",
+      timezone: "Europe/Dublin",
+    };
+    const html = renderToStaticMarkup(
+      h(DashboardForm, { cbc: null, novel: { config, enabled: true }, kindlePaused: true } as Parameters<typeof DashboardForm>[0]),
+    );
+    expect(text(html)).toContain("Kindle deliveries are paused.");
+    expect(html).toContain('value="reader@kindle.com"');
+    expect(html).toContain('value="06:30"');
   });
 
   it("shows on the first sign-up step only while paused", () => {

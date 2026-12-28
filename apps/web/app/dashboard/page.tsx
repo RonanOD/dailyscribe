@@ -216,7 +216,7 @@ export default async function DashboardPage({
         crossword={crosswordSub ? { config: crosswordSub.config, enabled: crosswordSub.enabled } : null}
         dnd={dndSub ? { config: dndSub.config, enabled: dndSub.enabled, status: dndStatusLine(dndDoc) } : null}
         chess={chessSub ? { config: chessSub.config, enabled: chessSub.enabled } : null}
-        novel={novelSub ? { config: parseNovelConfig(novelSub.config), enabled: novelSub.enabled, status: novelStatusLine(novelDoc, parseNovelConfig(novelSub.config).bookId) } : null}
+        novel={novelSub ? { config: { ...novelSub.config, ...parseNovelConfig(novelSub.config) }, enabled: novelSub.enabled, status: novelStatusLine(novelDoc, parseNovelConfig(novelSub.config).bookId) } : null}
         novelBooks={NOVEL_BOOKS.map((b) => ({ id: b.id, title: b.title, author: b.author, readings: b.readings }))}
         feeds={feedsSub ? { config: feedsSub.config as CustomFeedsConfig, enabled: feedsSub.enabled } : null}
         digestEnabled={digestSub?.enabled ?? false}
