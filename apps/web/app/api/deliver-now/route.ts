@@ -1,6 +1,7 @@
 import { collections, isPausedKindleAddress, KINDLE_PAUSED_MESSAGE, type ServiceId } from "@dailyscribe/core";
 import { NextResponse } from "next/server";
 import { DIGEST_MEMBER_SERVICES } from "@/lib/digest";
+import { isDriveConnected } from "@/lib/google-drive";
 import { runSubscription } from "@/lib/runner";
 import { rateLimitAll } from "@/lib/rate-limit";
 import { isAdmin, requireUserId } from "@/lib/session";
@@ -49,7 +50,7 @@ export async function POST(req: Request) {
   }
 
   // Ahead of the rate limit, so a refused test doesn't use up the day's one.
-  if (isPausedKindleAddress(sub.config.kindleEmail)) {
+  if (isPausedKindleAddress(sub.config.kindleEmail) && !(await isDriveConnected(userId))) {
     return NextResponse.json({ error: KINDLE_PAUSED_MESSAGE }, { status: 503 });
   }
 

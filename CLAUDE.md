@@ -257,6 +257,12 @@ delivery mode on top of these, not a catalog entry of its own.)
 - **Resend is on the free plan (since 29 Dec 2026):** 100 emails a day and 3,000 a month, received
   mail included. Upgrade back to Pro before un-pausing Kindle sends, which were 60-70 a day on
   their own. `RESEND_PLAN` in `apps/web/lib/costs.ts` holds the caps for `/admin/costs`.
+- **Google Drive delivery (Dec 2026, admin only for now):** `apps/web/lib/google-drive.ts`. Connecting it
+  on the Delivery tab saves editions to a "_Daily Scribe" folder in the reader's own Drive *instead of*
+  emailing them, so the Kindle pause doesn't apply; they import on the Scribe by hand (Amazon has no
+  auto-sync). Scope is `drive.file` only: reading the Scribe's exports back would need a restricted
+  scope and a yearly security assessment, so marked-up pages still come back by email to `my@`.
+  Open it to everyone by changing `canUseDrive()` in `lib/session.ts`.
 - Watch Resend bounce/complaint metrics and Amazon throttling on the shared sender as users
   grow.
 - NYT (and similar) services need the user's own subscription/cookies; respect each source's

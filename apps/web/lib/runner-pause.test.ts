@@ -21,7 +21,12 @@ const sub = (kindleEmail: string) =>
   }) as unknown as Subscription;
 const now = new Date("2026-12-28T12:00:00Z");
 
-beforeEach(() => vi.stubEnv("KINDLE_SENDS_PAUSED", undefined));
+const insertDelivery = vi.fn();
+const noDrive = { userSecrets: { findOne: async () => null }, deliveries: { insertOne: insertDelivery } };
+beforeEach(() => {
+  vi.stubEnv("KINDLE_SENDS_PAUSED", undefined);
+  mocks.collections.mockResolvedValue(noDrive);
+});
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.clearAllMocks();
@@ -32,13 +37,13 @@ describe("runSubscription while Kindle sends are paused", () => {
     const res = await runSubscription(sub("Reader@Kindle.com"), now, opts);
     expect(res.status).toBe("skipped");
     expect(res.error).toMatch(/paused/);
-    // No database access at all: no attempt claimed, no delivery logged.
-    expect(mocks.collections).not.toHaveBeenCalled();
+    expect(insertDelivery).not.toHaveBeenCalled();
     expect(mocks.claimDispatchAttempt).not.toHaveBeenCalled();
   });
 
   it("still dispatches other addresses", async () => {
     mocks.collections.mockResolvedValue({
+      ...noDrive,
       subscriptions: { find: () => ({ toArray: async () => [sub("a@kindle.com"), sub("b@pbsync.com")] }) },
     });
     await dispatchDue(now);

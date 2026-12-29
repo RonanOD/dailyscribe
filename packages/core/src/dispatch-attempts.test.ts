@@ -19,6 +19,7 @@ describe("isPermanentFailure", () => {
     expect(isPermanentFailure(DIGEST_EMPTY)).toBe(true);
     expect(isPermanentFailure("Digest has all attempted services failed (CBC News).")).toBe(true);
     expect(isPermanentFailure(HA_403)).toBe(true);
+    expect(isPermanentFailure("Google Drive is no longer connected. Reconnect it on your dashboard.")).toBe(true);
     expect(isPermanentFailure("Home Assistant HTTP 401 Unauthorized — check your Access Token.")).toBe(true);
     expect(isPermanentFailure("Home Assistant URL and Long-Lived Access Token are not configured in your account.")).toBe(true);
   });
@@ -26,6 +27,12 @@ describe("isPermanentFailure", () => {
     expect(isPermanentFailure("Home Assistant API /api/states returned HTTP 502")).toBe(false);
     expect(isPermanentFailure("fetch failed")).toBe(false);
     expect(isPermanentFailure("Resend send failed: rate_limit_exceeded")).toBe(false);
+  });
+});
+
+describe("failureHint", () => {
+  it("tells a reader whose Drive access lapsed to reconnect", () => {
+    expect(failureHint("Google Drive is no longer connected. Reconnect it on your dashboard.")).toMatch(/connect it again/);
   });
 });
 

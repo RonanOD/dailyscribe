@@ -112,7 +112,7 @@ export default function PrivacyPage() {
           about your account and editions.
         </li>
         <li>
-          Drive access is used to create a &ldquo;Daily Scribe&rdquo; folder, save your editions
+          Drive access is used to create a &ldquo;_Daily Scribe&rdquo; folder, save your editions
           in it as PDFs, and replace an edition if it is sent again on the same day.
         </li>
       </ul>

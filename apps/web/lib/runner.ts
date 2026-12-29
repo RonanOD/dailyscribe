@@ -48,6 +48,7 @@ import { chessPlugin } from "@/lib/plugins/chess";
 import { feedsPlugin } from "@/lib/plugins/feeds";
 import { novelPlugin } from "@/lib/plugins/novel";
 import { DIGEST_MEMBER_SERVICES } from "@/lib/digest";
+import { DRIVE_PROVIDER, isDriveConnected, saveToDrive } from "@/lib/google-drive";
 
 // Register the available service plugins once per runtime.
 registerPlugin(nytCrosswordPlugin);
@@ -80,6 +81,8 @@ export interface RunResult {
   service: string;
   status: "success" | "failed" | "skipped";
   error?: string;
+  /** Set when the edition went to the reader's Google Drive rather than by email. */
+  savedToDrive?: boolean;
 }
 
 interface LocalParts {
@@ -268,8 +271,8 @@ async function announcementPage(
 }
 
 /**
- * Run one subscription: fetch the service assets, email them to the Kindle, and
- * log the outcome. Never throws: failures are caught and recorded as a "failed"
+ * Run one subscription: fetch the service assets, email them to the Kindle (or
+ * save them to the reader's Google Drive, if connected), and log the outcome. Never throws: failures are caught and recorded as a "failed"
  * delivery.
  *
  * Scheduled runs first claim the day's `dispatchAttempts` row, which makes the
@@ -286,7 +289,8 @@ export async function runSubscription(
   const subscriptionId = sub._id?.toString() ?? "unknown";
   // Before claiming or rendering anything, so a paused day isn't recorded as
   // delivered or failed, and rendering doesn't move a novel or game along.
-  if (isPausedKindleAddress(sub.config.kindleEmail)) {
+  // Google Drive delivery doesn't email the Kindle, so the pause doesn't apply.
+  if (isPausedKindleAddress(sub.config.kindleEmail) && !(await isDriveConnected(sub.userId))) {
     return { subscriptionId, service: sub.service, status: "skipped", error: KINDLE_PAUSED_MESSAGE };
   }
 
@@ -310,7 +314,12 @@ export async function runSubscription(
   try {
     const secretDocs = await userSecrets.find({ userId: sub.userId }).toArray();
     const secrets: Record<string, string> = {};
-    for (const doc of secretDocs) secrets[doc.provider] = decryptSecret(doc.data);
+    let driveToken: string | null = null;
+    for (const doc of secretDocs) {
+      // Delivery only: plugins never see the Drive token.
+      if (doc.provider === DRIVE_PROVIDER) driveToken = decryptSecret(doc.data);
+      else secrets[doc.provider] = decryptSecret(doc.data);
+    }
     const textScale = await userTextScale(sub.userId);
 
     let assets: Asset[];
@@ -377,12 +386,16 @@ export async function runSubscription(
       }
     }
 
-    await getDeliverer().deliver({
-      to: sub.config.kindleEmail,
-      subject: `${label} — ${isoDate}`,
-      text: `Your daily ${label}, delivered by Daily Scribe.${noteSuffix}`,
-      assets,
-    });
+    if (driveToken) {
+      await saveToDrive(driveToken, assets);
+    } else {
+      await getDeliverer().deliver({
+        to: sub.config.kindleEmail,
+        subject: `${label} — ${isoDate}`,
+        text: `Your daily ${label}, delivered by Daily Scribe.${noteSuffix}`,
+        assets,
+      });
+    }
 
     await deliveries.insertOne({
       userId: sub.userId,
@@ -397,7 +410,7 @@ export async function runSubscription(
         console.error(`stamping announcement for user ${sub.userId} failed:`, err),
       );
     }
-    return { subscriptionId, service: sub.service, status: "success" };
+    return { subscriptionId, service: sub.service, status: "success", ...(driveToken ? { savedToDrive: true } : {}) };
   } catch (err) {
     const error = err instanceof Error ? err.message : String(err);
     await deliveries.insertOne({

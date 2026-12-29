@@ -20,6 +20,8 @@ import {
   type RteNewsConfig,
 } from "@dailyscribe/core";
 import { auth, signIn, signOut } from "@/auth";
+import { DRIVE_PROVIDER } from "@/lib/google-drive";
+import { canUseDrive } from "@/lib/session";
 import { BUY_ME_A_COFFEE_URL } from "@/lib/site";
 import { AccountActions } from "./account-actions";
 import { DashboardForm } from "./dashboard-form";
@@ -29,7 +31,7 @@ export const runtime = "nodejs";
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; drive?: string }>;
 }) {
   const session = await auth();
 
@@ -130,6 +132,11 @@ export default async function DashboardPage({
   const digestSub = subByService.get("digest") ?? null;
   const disabledSub = allSubs.find((s) => s.disabledReason) ?? null;
   const secretDocs = await userSecrets.find({ userId }).toArray();
+  const driveConnected = secretDocs.some((d) => d.provider === DRIVE_PROVIDER);
+  const drive =
+    driveConnected || (await canUseDrive())
+      ? { connected: driveConnected, outcome: (await searchParams).drive }
+      : undefined;
   const haDoc = secretDocs.find((d) => d.provider === "ha");
   let haUrl: string | undefined = undefined;
   if (haDoc) {
@@ -223,10 +230,11 @@ export default async function DashboardPage({
         textSize={textSize}
         configured={configured}
         kindlePaused={kindleSendsPaused()}
+        drive={drive}
         deliveryAlert={disabledSub?.disabledReason ?? undefined}
         afterFields={
           kanjiSub && (
-            <section className="section">
+            <section key="kanji-check-in" className="section">
               <h2>Kanji practice check-in</h2>
               {inboundAddress ? (
                 <>

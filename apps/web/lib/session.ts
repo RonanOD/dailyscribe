@@ -13,3 +13,8 @@ export async function isAdmin(): Promise<boolean> {
   const session = await auth();
   return session?.user?.email?.toLowerCase() === adminEmail;
 }
+
+/** Only the admin can connect Google Drive while this is being tried out. */
+export async function canUseDrive(): Promise<boolean> {
+  return isAdmin();
+}

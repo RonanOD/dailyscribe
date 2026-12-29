@@ -35,6 +35,7 @@ export function isPermanentFailure(error: string): boolean {
   return (
     /HTTP 40[13]\b/.test(error) ||
     /not configured/i.test(error) ||
+    /^Google Drive is no longer connected/.test(error) ||
     /^Digest has /.test(error) ||
     /^Unknown service/.test(error)
   );
@@ -206,6 +207,9 @@ export function failureHint(error: string): string {
   }
   if (/Home Assistant/.test(error) && /HTTP 40[13]\b/.test(error)) {
     return "Home Assistant rejected the access token we have for you. It may have been revoked or expired. Create a new Long-Lived Access Token in Home Assistant and paste it into your dashboard.";
+  }
+  if (/^Google Drive/.test(error)) {
+    return "Daily Scribe couldn't save to your Google Drive. Check that your Drive isn't full, then connect it again on your dashboard.";
   }
   if (/not configured/i.test(error)) {
     return "A setting this service needs is missing. Fill it in on your dashboard.";

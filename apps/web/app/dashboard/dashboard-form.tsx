@@ -9,6 +9,7 @@ import { RTE_FEEDS } from "@/lib/rte-feeds";
 import { SERVICE_CATALOG, getCatalogEntry } from "@/lib/service-catalog";
 import { KindleSetupGuide } from "../onboarding/kindle-setup-guide";
 import { DeliveryFields } from "./delivery-fields";
+import { DriveDelivery } from "./drive-delivery";
 import { KindlePausedBanner } from "./kindle-paused-banner";
 import { TabNav, type TabDef } from "./tab-nav";
 
@@ -171,6 +172,8 @@ interface Props {
   deliveryAlert?: string;
   /** Kindle sends are paused app-wide (kindle-pause.ts in core). */
   kindlePaused?: boolean;
+  /** Google Drive delivery; absent for users who can't use it yet. */
+  drive?: { connected: boolean; outcome?: string };
   /** Server-rendered content (e.g. the Kanji check-in status) shown above the
    *  Save button, so the button stays the last element on the page. */
   afterFields?: ReactNode;
@@ -210,6 +213,7 @@ export function DashboardForm({
   configured,
   deliveryAlert,
   kindlePaused = false,
+  drive,
   afterFields,
 }: Props) {
   const router = useRouter();
@@ -788,8 +792,10 @@ export function DashboardForm({
       // changes silently sends the old settings (or skips a just-enabled service).
       if (isDirty) throw new Error("You have unsaved changes. Save first, then send a test.");
       const data = await postJson("/api/deliver-now", { service });
-      const result = data.result as { status?: string; error?: string } | undefined;
-      if (result?.status === "success") ok("Sent! Check your Kindle inbox.");
+      const result = data.result as { status?: string; error?: string; savedToDrive?: boolean } | undefined;
+      if (result?.status === "success") {
+        ok(result.savedToDrive ? "Saved to the _Daily Scribe folder in your Google Drive." : "Sent! Check your Kindle inbox.");
+      }
       else throw new Error(result?.error ?? "Delivery failed.");
     });
 
@@ -797,7 +803,7 @@ export function DashboardForm({
     <>
       <TabNav tabs={tabs} active={activeTab} onChange={setTab} />
 
-      {kindlePaused && (
+      {kindlePaused && !drive?.connected && (
         <KindlePausedBanner
           savedEmail={baseKindle}
           onDeliveryTab={activeTab === "delivery"}
@@ -815,6 +821,7 @@ export function DashboardForm({
       <div hidden={activeTab !== "delivery"}>
         <section className="section">
           <h2>Delivery setup</h2>
+          {drive && <DriveDelivery {...drive} />}
           <KindleSetupGuide />
           <div className="field">
             <label htmlFor="global-kindle-email">Delivery email</label>
@@ -825,7 +832,11 @@ export function DashboardForm({
               onChange={(e) => setKindleEmail(e.target.value)}
               placeholder="you@kindle.com"
             />
-            <p className="hint">Your Send-to-Kindle address, or any inbox if you&apos;d rather read it elsewhere.</p>
+            <p className="hint">
+              {drive?.connected
+                ? "Not used while Google Drive is connected. Editions come here again if you disconnect it."
+                : "Your Send-to-Kindle address, or any inbox if you'd rather read it elsewhere."}
+            </p>
           </div>
 
           <DeliveryFields

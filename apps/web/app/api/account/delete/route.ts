@@ -1,5 +1,6 @@
 import { deleteAccount } from "@dailyscribe/core";
 import { NextResponse } from "next/server";
+import { disconnectDrive } from "@/lib/google-drive";
 import { cleanLeaveReasons } from "@/lib/leave-reasons";
 import { requireUserId } from "@/lib/session";
 
@@ -18,6 +19,7 @@ export async function POST(req: Request) {
   if (typeof body.confirm !== "string" || body.confirm.trim().toLowerCase() !== "delete") {
     return NextResponse.json({ error: 'Type "delete" to confirm.' }, { status: 400 });
   }
+  await disconnectDrive(userId); // revokes our access at Google, which deleting the row alone wouldn't
   await deleteAccount(userId, { reason: body.reason, reasons: cleanLeaveReasons(body.reasons) }, new Date());
   return NextResponse.json({ ok: true });
 }

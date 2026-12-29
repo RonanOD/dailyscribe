@@ -12,7 +12,7 @@ export interface EncryptedPayload {
 /** Providers a user can store credentials for. Delivery needs none (app-wide Resend).
  *  DnD needs none either — its campaign is self-contained and its vision/OCR
  *  reads use an app-wide key, same as Gemini everywhere else in this app. */
-export type SecretProvider = "nyt" | "ha";
+export type SecretProvider = "nyt" | "ha" | "google-drive";
 
 /** Per-user encrypted credential. Never store plaintext. */
 export interface UserSecret {

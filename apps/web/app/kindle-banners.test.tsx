@@ -41,6 +41,22 @@ describe("Kindle pause banners", () => {
     expect(html).toContain('value="06:30"');
   });
 
+  it("hides the pause banner once Google Drive is connected, and shows Drive only when offered", () => {
+    const form = (drive?: { connected: boolean }) => {
+      const cbc = { config: { kindleEmail: "reader@kindle.com" }, enabled: true };
+      return text(renderToStaticMarkup(h(DashboardForm, { cbc, kindlePaused: true, drive } as Parameters<typeof DashboardForm>[0])));
+    };
+    expect(form()).toContain("Kindle deliveries are paused.");
+    expect(form()).not.toContain("Google Drive");
+    expect(form({ connected: false })).toContain("Connect Google Drive");
+    expect(form({ connected: false })).toContain("Kindle deliveries are paused.");
+    expect(form({ connected: true })).toContain("Disconnect Google Drive");
+    expect(form({ connected: true })).not.toContain("Kindle deliveries are paused.");
+    // Drive comes first, ahead of the Kindle address.
+    const shown = form({ connected: true });
+    expect(shown.indexOf("Google Drive")).toBeLessThan(shown.indexOf("Delivery email"));
+  });
+
   it("shows on the first sign-up step only while paused", () => {
     const flow = (kindlePaused: boolean) =>
       text(renderToStaticMarkup(h(OnboardingFlow, { email: "a@b.co", services: [], kindlePaused })));

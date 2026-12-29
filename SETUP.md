@@ -41,6 +41,11 @@ sign-in methods.
    `https://my.dailyscribe.ca/api/auth/callback/google` (add
    `http://localhost:3000/api/auth/callback/google` for dev).
 3. Copy Client ID/Secret → `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`.
+4. For **Google Drive delivery** (same client): enable the **Google Drive API** in
+   the project, add the `.../auth/drive.file` scope to the consent screen, and add
+   the redirect URIs `https://my.dailyscribe.ca/api/drive/callback` and
+   `http://localhost:3000/api/drive/callback`. The consent screen must be
+   **published**: in Testing, Google expires the refresh token after 7 days.
 
 ### Email magic-link (Auth.js)
 No extra setup — the Auth.js Resend provider reuses `RESEND_API_KEY` and
