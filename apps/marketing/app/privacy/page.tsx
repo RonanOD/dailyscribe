@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy">
+    <LegalPage title="Privacy Policy" updated="December 29, 2026">
       <p>
         Daily Scribe (&ldquo;the service&rdquo;) is a small subscription tool that emails a
         personalised daily PDF to your Kindle Scribe, e-reader, or ordinary inbox. This page
@@ -81,9 +81,82 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Google and GitHub</strong> — only if you choose to sign in with them; they
-          confirm your email address to complete sign-in.
+          confirm your email address to complete sign-in. Google also stores your editions if you
+          connect Google Drive.
         </li>
       </ul>
+
+      <h2 id="google">Google user data</h2>
+      <p>
+        This section covers information Daily Scribe receives from Google, which only happens if
+        you sign in with Google or connect Google Drive.
+      </p>
+      <h3>What is accessed</h3>
+      <ul>
+        <li>
+          <strong>Sign in with Google</strong> — your name, email address, profile picture and
+          Google account ID, plus the sign-in tokens Google issues. This does not give access to
+          your Gmail, Drive, contacts or calendar.
+        </li>
+        <li>
+          <strong>Google Drive</strong> — optional, and asked for separately. Daily Scribe uses
+          Google&rsquo;s <code>drive.file</code> permission, which covers only the files and
+          folders Daily Scribe itself creates. It cannot see, change or delete anything else in
+          your Drive.
+        </li>
+      </ul>
+      <h3>How it is used</h3>
+      <ul>
+        <li>
+          Your Google profile details are used to create your account, sign you in, and email you
+          about your account and editions.
+        </li>
+        <li>
+          Drive access is used to create a &ldquo;Daily Scribe&rdquo; folder, save your editions
+          in it as PDFs, and replace an edition if it is sent again on the same day.
+        </li>
+      </ul>
+      <p>
+        Google user data is used only to provide these features. It is not used for advertising,
+        and it is not used to develop, improve or train AI or machine learning models.
+      </p>
+      <h3>How it is stored and protected</h3>
+      <p>
+        Your profile details and sign-in tokens are stored in the Daily Scribe database, and all
+        connections to it are encrypted. The token that lets Daily Scribe save to your Drive is
+        additionally encrypted (AES-256-GCM) before it is stored.
+      </p>
+      <h3>Who it is shared with</h3>
+      <p>
+        Google user data is never sold, and is not shared with anyone except the providers listed
+        above that run the service: Vercel (hosting), MongoDB Atlas (database) and Resend
+        (sending email to your address). It would otherwise be disclosed only if the law required
+        it.
+      </p>
+      <h3>How long it is kept, and how to remove it</h3>
+      <ul>
+        <li>
+          <strong>Disconnect Google Drive</strong> on your dashboard at any time. The stored token
+          is deleted and Daily Scribe asks Google to cancel its access. Editions already saved stay
+          in your Drive, and are yours to keep or delete.
+        </li>
+        <li>
+          <strong>Delete your account</strong> on your dashboard, or by email, to delete your
+          Google profile details and all stored tokens.
+        </li>
+        <li>
+          You can also remove Daily Scribe&rsquo;s access from your{" "}
+          <a href="https://myaccount.google.com/connections">Google Account settings</a>.
+        </li>
+      </ul>
+      <p>
+        Daily Scribe&rsquo;s use and transfer of information received from Google APIs adheres to
+        the{" "}
+        <a href="https://developers.google.com/terms/api-services-user-data-policy">
+          Google API Services User Data Policy
+        </a>
+        , including the Limited Use requirements.
+      </p>
 
       <h2>Email</h2>
       <p>
@@ -94,9 +167,10 @@ export default function PrivacyPage() {
 
       <h2>Retention and deletion</h2>
       <p>
-        Your data is kept while your account is active. Email{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> to export or delete your account
-        and its data; deletion requests are honoured within 30 days.
+        Your data is kept while your account is active. You can delete your account and its data
+        at any time from your dashboard. You can also email{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> to export or delete it; requests
+        are honoured within 30 days.
       </p>
 
       <h2>Children</h2>

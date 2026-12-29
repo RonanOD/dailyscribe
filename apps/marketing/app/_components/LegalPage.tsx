@@ -5,7 +5,7 @@ import { SiteFooter } from "./SiteFooter";
 // Minimal shell for the Privacy / Terms / FAQ pages: a plain wordmark that links
 // back to the home page, the article body, and the shared footer. No client JS.
 // `updated` shows the "Last updated" line — on by default for the legal pages,
-// pass `updated={false}` for pages (e.g. the FAQ) where a legal date is noise.
+// pass a date if a page changed on its own, or `updated={false}` for pages (e.g. the FAQ) where a legal date is noise.
 export function LegalPage({
   title,
   children,
@@ -13,7 +13,7 @@ export function LegalPage({
 }: {
   title: string;
   children: ReactNode;
-  updated?: boolean;
+  updated?: boolean | string;
 }) {
   return (
     <div className="page">
@@ -27,7 +27,7 @@ export function LegalPage({
 
       <main className="container legal">
         <h1>{title}</h1>
-        {updated && <p className="legal-updated">Last updated {LEGAL_EFFECTIVE_DATE}</p>}
+        {updated && <p className="legal-updated">Last updated {updated === true ? LEGAL_EFFECTIVE_DATE : updated}</p>}
         {children}
       </main>
 
