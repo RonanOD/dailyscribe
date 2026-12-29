@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { isAdmin } from "@/lib/session";
 import {
   RESEND_PLAN,
-  resendMonthlyCost,
   getMonthToDateEmailCount,
   VERCEL_HOBBY_CAPS,
   VERCEL_TOKEN_MISSING_REASON,
@@ -41,8 +40,7 @@ export default async function AdminCostsPage() {
   const now = new Date();
   const daysInMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).getUTCDate();
   const projectedEmails = Math.round((monthToDateEmails / now.getUTCDate()) * daysInMonth);
-  const resendCost = resendMonthlyCost(monthToDateEmails);
-  const monthToDateTotal = monthToDateGemini + resendCost; // Vercel is $0 while under its Hobby caps.
+  const monthToDateTotal = monthToDateGemini + RESEND_PLAN.monthlyUsd; // Vercel is $0 while under its Hobby caps.
 
   return (
     <main className="admin">
@@ -61,14 +59,14 @@ export default async function AdminCostsPage() {
 
       <p className="hint">
         Gemini figures are estimates from call counts, not metered billing — no token usage is
-        stored anywhere. Resend is the flat {RESEND_PLAN.name} fee (${RESEND_PLAN.monthlyUsd}/month) plus any
-        overage; Vercel is $0 while under its Hobby caps below.
+        stored anywhere. Resend is on the {RESEND_PLAN.name} plan (${RESEND_PLAN.monthlyUsd}/month, no
+        overage); Vercel is $0 while under its Hobby caps below.
       </p>
 
       <div className="stat-grid">
         <div className="stat-card">
           <span className="stat-value">{formatUsd(monthToDateTotal)}</span>
-          <span className="stat-label">Est. total, month-to-date (Resend {formatUsd(resendCost)})</span>
+          <span className="stat-label">Est. total, month-to-date (Resend ${RESEND_PLAN.monthlyUsd})</span>
         </div>
         <div className="stat-card">
           <span className="stat-value">
@@ -80,9 +78,11 @@ export default async function AdminCostsPage() {
         </div>
         <div className="stat-card">
           <span className="stat-value">
-            {today?.count ?? 0} / {peakDay?.count ?? 0}
+            {today?.count ?? 0} / {RESEND_PLAN.dailyEmails}
           </span>
-          <span className="stat-label">Emails today / peak day, last {WINDOW_DAYS}d</span>
+          <span className="stat-label">
+            Emails today vs. Resend daily cap (peak {peakDay?.count ?? 0}, last {WINDOW_DAYS}d)
+          </span>
         </div>
         <div className="stat-card">
           <span className="stat-value">{vercelUsage.ok ? "live" : "static caps"}</span>
@@ -91,16 +91,18 @@ export default async function AdminCostsPage() {
       </div>
 
       <section className="section">
-        <h2>Resend — emails/day</h2>
+        <h2>Resend — emails/day vs. daily cap</h2>
         <p className="hint">
           From Resend&apos;s own delivery webhook (editions, magic links, nudges and announcements all
-          count). {RESEND_PLAN.name} has no daily cap, only the{" "}
-          {RESEND_PLAN.monthlyEmails.toLocaleString()}/month quota above. Past it, overage is $
-          {RESEND_PLAN.overageUsdPer1000.toFixed(2)} per 1,000 if pay-as-you-go is on.
+          count). The {RESEND_PLAN.name} plan allows {RESEND_PLAN.dailyEmails} a day (UTC) and{" "}
+          {RESEND_PLAN.monthlyEmails.toLocaleString()} a month. Past either, sends fail until it resets,
+          sign-in links included. Mail received at my@ also counts towards both, but isn&apos;t in
+          these figures.
         </p>
         <DailyBarChart
           data={emailCounts.map((d) => ({ date: d.date, value: d.count }))}
-          ariaLabel="Emails delivered per day"
+          capValue={RESEND_PLAN.dailyEmails}
+          ariaLabel="Emails delivered per day vs. Resend's daily cap"
         />
       </section>
 

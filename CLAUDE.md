@@ -254,6 +254,9 @@ delivery mode on top of these, not a catalog entry of its own.)
   `KINDLE_SENDS_PAUSED` isn't `"false"`, `packages/core/src/kindle-pause.ts` skips every
   `@kindle.com` send without logging a delivery or attempt; other addresses still go out. Don't
   work around it with a new or subaddressed sender while Amazon reviews.
+- **Resend is on the free plan (since 29 Dec 2026):** 100 emails a day and 3,000 a month, received
+  mail included. Upgrade back to Pro before un-pausing Kindle sends, which were 60-70 a day on
+  their own. `RESEND_PLAN` in `apps/web/lib/costs.ts` holds the caps for `/admin/costs`.
 - Watch Resend bounce/complaint metrics and Amazon throttling on the shared sender as users
   grow.
 - NYT (and similar) services need the user's own subscription/cookies; respect each source's

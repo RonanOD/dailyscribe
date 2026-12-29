@@ -1,21 +1,15 @@
 import { collections } from "@dailyscribe/core";
 
-/** Resend Pro (transactional), upgraded 2026-11-07 when sign-ups opened.
- *  resend.com/pricing, checked 2026-11-08: no daily cap; everything from the
- *  shared sender (editions, magic links, nudges, announcements) counts toward
- *  the monthly quota, and pay-as-you-go overage is billed per 1,000. */
+/** Resend Free, downgraded from Pro 2026-12-29 while Kindle sends are paused.
+ *  Everything from the shared sender counts (editions, magic links, nudges,
+ *  announcements), and so does mail received at my@. There's no overage: past
+ *  either cap, sends fail until the UTC day or the month resets. */
 export const RESEND_PLAN = {
-  name: "Pro",
-  monthlyUsd: 20,
-  monthlyEmails: 50_000,
-  overageUsdPer1000: 0.9,
+  name: "Free",
+  monthlyUsd: 0,
+  monthlyEmails: 3_000,
+  dailyEmails: 100,
 };
-
-/** Resend cost for a month's volume: the flat fee plus any overage buckets. */
-export function resendMonthlyCost(emails: number): number {
-  const over = Math.max(0, emails - RESEND_PLAN.monthlyEmails);
-  return RESEND_PLAN.monthlyUsd + Math.ceil(over / 1000) * RESEND_PLAN.overageUsdPer1000;
-}
 
 /**
  * Rough per-call Gemini cost estimates — NOT metered truth. No token count is
