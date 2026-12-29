@@ -39,7 +39,7 @@ export function DriveDelivery({ connected, outcome }: { connected: boolean; outc
           <p className="hint">
             Connected. Editions are saved to{" "}
             <a href="/api/drive/open" target="_blank" rel="noopener">
-              your _Daily Scribe folder
+              your &ldquo;1 Daily Scribe&rdquo; folder
             </a>{" "}
             instead of being emailed. On a Kindle Scribe, open the Google Drive connection, find the latest edition
             and tap Import. This isn&apos;t the &ldquo;Kindle Scribe&rdquo; folder, which your Scribe makes itself. You

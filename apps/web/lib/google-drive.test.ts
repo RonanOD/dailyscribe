@@ -71,7 +71,7 @@ describe("saveToDrive", () => {
     google();
     await saveToDrive("rt", [pdf]);
     const [folder, upload] = calls.filter((c) => c.url.hostname === "www.googleapis.com" && c.method === "POST");
-    expect(JSON.parse(folder.body).name).toBe("_Daily Scribe");
+    expect(JSON.parse(folder.body).name).toBe("1 Daily Scribe");
     expect(upload.url.pathname).toBe("/upload/drive/v3/files");
     expect(upload.body).toContain('"parents":["new-id"]');
     expect(upload.body).toContain("%PDF-1.3 fake");

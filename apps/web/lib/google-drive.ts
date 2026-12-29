@@ -1,7 +1,7 @@
 import { collections, decryptSecret, encryptSecret, type Asset } from "@dailyscribe/core";
 
 /**
- * Google Drive delivery: editions are saved to a "_Daily Scribe" folder in the
+ * Google Drive delivery: editions are saved to a "1 Daily Scribe" folder in the
  * reader's own Drive, and they import them on the Kindle Scribe (or read them
  * anywhere). Uses the same Google OAuth client as sign-in but a separate
  * consent, asking only for `drive.file`: files this app creates, nothing else
@@ -9,8 +9,8 @@ import { collections, decryptSecret, encryptSecret, type Asset } from "@dailyscr
  */
 export const DRIVE_PROVIDER = "google-drive" as const;
 export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
-/** The underscore sorts it to the top, and apart from the "Kindle Scribe" folder the Scribe makes. */
-const FOLDER_NAME = "_Daily Scribe";
+/** The digit sorts it above the "Kindle Scribe" folder the Scribe makes (which lists "_" last). */
+const FOLDER_NAME = "1 Daily Scribe";
 /** Tags our folder, so it's still found after the reader renames or moves it. */
 const FOLDER_TAG = { key: "dailyscribe", value: "editions" };
 const FOLDER_MIME = "application/vnd.google-apps.folder";

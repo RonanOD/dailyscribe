@@ -258,7 +258,7 @@ delivery mode on top of these, not a catalog entry of its own.)
   mail included. Upgrade back to Pro before un-pausing Kindle sends, which were 60-70 a day on
   their own. `RESEND_PLAN` in `apps/web/lib/costs.ts` holds the caps for `/admin/costs`.
 - **Google Drive delivery (Dec 2026, admin only for now):** `apps/web/lib/google-drive.ts`. Connecting it
-  on the Delivery tab saves editions to a "_Daily Scribe" folder in the reader's own Drive *instead of*
+  on the Delivery tab saves editions to a "1 Daily Scribe" folder in the reader's own Drive *instead of*
   emailing them, so the Kindle pause doesn't apply; they import on the Scribe by hand (Amazon has no
   auto-sync). Scope is `drive.file` only: reading the Scribe's exports back would need a restricted
   scope and a yearly security assessment, so marked-up pages still come back by email to `my@`.

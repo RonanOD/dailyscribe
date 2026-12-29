@@ -794,7 +794,7 @@ export function DashboardForm({
       const data = await postJson("/api/deliver-now", { service });
       const result = data.result as { status?: string; error?: string; savedToDrive?: boolean } | undefined;
       if (result?.status === "success") {
-        ok(result.savedToDrive ? "Saved to the _Daily Scribe folder in your Google Drive." : "Sent! Check your Kindle inbox.");
+        ok(result.savedToDrive ? "Saved to the \"1 Daily Scribe\" folder in your Google Drive." : "Sent! Check your Kindle inbox.");
       }
       else throw new Error(result?.error ?? "Delivery failed.");
     });
