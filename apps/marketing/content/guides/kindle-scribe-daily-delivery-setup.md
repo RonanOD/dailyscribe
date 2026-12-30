@@ -25,9 +25,21 @@ Google Drive**.
 
 ## Step 2: connect Google Drive on your Scribe
 
-On your Kindle Scribe, connect the same Google account. You only do this once. Other
-Kindles may not have this option. If yours doesn't, you can read your editions in Drive on
-another device, or have them emailed to your normal inbox.
+You only do this once. Your Scribe needs to be registered to your Amazon account and on
+Wi-Fi.
+
+1. Tap the connections icon in the main toolbar, or go to **All Settings → Connections**.
+2. Tap **Add connections** (it may say **Manage connections**), then **Connect** next to
+   Google Drive.
+3. Your Scribe shows a QR code. Scan it with your phone and sign in with your Amazon
+   account. Or, on another device, open Amazon's Kindle Connections page and enter the
+   code shown on your Scribe. The code expires after 15 minutes.
+4. Choose the same Google account you connected to Daily Scribe, and approve the
+   permissions.
+5. Check that Google Drive now shows as connected on your Scribe.
+
+Other Kindles may not have this option. If yours doesn't, you can read your editions in
+Drive on another device, or have them emailed to your normal inbox.
 
 ## Step 3: choose your sections and time
 
