@@ -37,7 +37,8 @@ function parseFile(file: string): Guide {
     slug,
     title: String(fm.title ?? slug),
     description: String(fm.description ?? ""),
-    updated: String(fm.updated ?? ""),
+    // js-yaml turns an unquoted date into a Date at UTC midnight.
+    updated: fm.updated instanceof Date ? fm.updated.toISOString().slice(0, 10) : String(fm.updated ?? ""),
     order: typeof fm.order === "number" ? fm.order : 999,
     body: match[2].trim(),
   };

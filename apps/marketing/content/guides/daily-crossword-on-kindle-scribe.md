@@ -2,7 +2,7 @@
 slug: daily-crossword-on-kindle-scribe
 title: How to get a daily crossword on your Kindle Scribe
 description: The Kindle Scribe's pen makes it a natural crossword pad. Here's how to get a fresh puzzle onto it every day and solve it in ink.
-updated: 2026-09-08
+updated: 2026-12-30
 order: 2
 ---
 
@@ -36,7 +36,7 @@ because it is a normal PDF you solve it with the pen exactly as you would a prin
 grid.
 
 If you also take the news or a Kanji sheet, the crossword rides along in the same
-daily digest — one email, one document.
+daily digest: one document.
 
 ## Solving on the Scribe
 

@@ -5,8 +5,8 @@ export function GuideCta({ slug }: { slug: string }) {
     <aside className="guide-cta">
       <h2>Let Daily Scribe do this for you</h2>
       <p>
-        Daily Scribe builds your edition every morning and emails it to your Kindle
-        Scribe, any e-reader, or a plain inbox. It&rsquo;s free, and setup takes about five
+        Daily Scribe builds your edition every morning and saves it to your Google Drive,
+        ready to import on your Kindle Scribe, or emails it to your inbox. It&rsquo;s free, and setup takes about five
         minutes.
       </p>
       <p className="guide-cta-actions">

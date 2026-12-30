@@ -2,7 +2,7 @@
 slug: send-news-to-kindle-scribe
 title: How to send the news to your Kindle Scribe automatically
 description: Get a newspaper-style digest of the day's headlines delivered to your Kindle Scribe by email — the manual options, their limits, and how to put it on a schedule.
-updated: 2026-10-26
+updated: 2026-12-30
 order: 1
 ---
 
@@ -42,8 +42,8 @@ these tools output a wall of text rather than something laid out to be read.
 Daily Scribe is that pipeline, run for you. You choose the sources you want (RTÉ, BBC
 and CBC by section, plus any RSS or Atom feed you add yourself), and every morning it
 fetches the day's stories, sets them like a newspaper page (headline, standfirst, body),
-and emails a single PDF to your Scribe at the time you pick. You whitelist one address
-once and never touch the plumbing again.
+and saves a single PDF to your Google Drive at the time you pick, ready to import on your
+Scribe. You connect Drive once and never touch the plumbing again.
 
 ## Your own feeds: local news and Substack
 
@@ -55,7 +55,7 @@ up once, not every morning, as a headline with a short summary linked back to th
 original.
 
 It can also bundle the news with other daily sections — a crossword, a Kanji sheet, a
-summary of your smart home — into one **digest** edition, so you get one email instead
+summary of your smart home — into one **digest** edition, so you get one PDF instead
 of five.
 
 ## See also

@@ -7,7 +7,7 @@ const PAGE_URL = "https://www.dailyscribe.ca/guides";
 export const metadata: Metadata = {
   title: "Guides",
   description:
-    "Practical guides to getting a daily edition onto your Kindle Scribe — sending the news, a daily crossword, scheduling a PDF, and the one Amazon setting to change.",
+    "Practical guides to getting a daily edition onto your Kindle Scribe — sending the news, a daily crossword, scheduling a PDF, and setting up Google Drive.",
   alternates: { canonical: PAGE_URL },
   openGraph: {
     type: "website",

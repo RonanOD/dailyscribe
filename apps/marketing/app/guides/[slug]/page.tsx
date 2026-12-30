@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import { LegalPage } from "../../_components/LegalPage";
 import { GuideCta } from "../../_components/GuideCta";
+import { KindlePausedNote } from "../../_components/KindlePausedNote";
 import { getGuide, getGuideSlugs } from "@/lib/guides";
 
 // Guides are known at build time; anything else is a 404, not an on-demand render.
@@ -50,6 +51,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         <a href="/guides">Guides</a>
         {guide.updated ? ` · updated ${guide.updated}` : ""}
       </p>
+      <KindlePausedNote slug={guide.slug} />
       <div className="guide-body">
         <ReactMarkdown>{guide.body}</ReactMarkdown>
       </div>

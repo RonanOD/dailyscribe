@@ -2,7 +2,7 @@
 slug: daily-chess-puzzles-on-kindle-scribe
 title: How to get daily chess puzzles on your Kindle Scribe
 description: Solve a chess tactic with the pen every morning. Here's how to get fresh puzzles at your level onto your Kindle Scribe, with the solutions kept out of sight.
-updated: 2026-10-21
+updated: 2026-12-30
 order: 3
 ---
 
@@ -47,7 +47,7 @@ read chess moves before.
 The puzzles come from the [Lichess puzzle database](https://database.lichess.org/#puzzles),
 which Lichess releases free for anyone to use. Daily Scribe only picks puzzles that
 have been played many times and rated well. If you also take the news or the
-crossword, the puzzles come in the same daily email.
+crossword, the puzzles come in the same daily PDF.
 
 ## Solving on the Scribe
 

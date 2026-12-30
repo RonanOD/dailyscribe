@@ -5,7 +5,7 @@ import "./globals.css";
 
 const SITE_URL = "https://www.dailyscribe.ca";
 const DESCRIPTION =
-  "One inbox. One PDF. The news, a fresh write-in crossword, Kanji practice and your Home Assistant briefing, bound into one edition and emailed to your Kindle Scribe, any e-reader, or plain inbox every morning.";
+  "One PDF. The news, a fresh write-in crossword, Kanji practice and your Home Assistant briefing, bound into one edition every morning, saved to your Google Drive for your Kindle Scribe or emailed to your inbox.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

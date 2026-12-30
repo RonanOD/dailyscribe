@@ -24,14 +24,27 @@ export default function FaqPage() {
 
       <h2>What do I have to set up to receive editions on a Kindle?</h2>
       <p>
-        One thing: add <code>my@dailyscribe.ca</code> to your Approved Personal Document E-mail
-        List in your Amazon account. The guided setup walks you through it with screenshots.
-        It&rsquo;s a one-time step, and it&rsquo;s the only address you ever need to allow.
+        Connect Google Drive. Daily Scribe saves each edition to a folder there called &ldquo;1
+        Daily Scribe&rdquo;, and you import it on your Kindle Scribe from its Google Drive
+        connection. Daily Scribe can only see the files it creates, and it moves editions older than
+        7 days to your Drive&rsquo;s bin. Anything you&rsquo;ve already imported stays on your
+        Scribe.
+      </p>
+      <p>
+        Other Kindles may not have the Google Drive option. You can still read your editions in
+        Drive on a phone, tablet or computer, or have them emailed to your normal inbox.
+      </p>
+
+      <h2>Can you email editions straight to my Kindle?</h2>
+      <p>
+        Not at the moment. Amazon has suspended Daily Scribe from its Send to Kindle email service,
+        and we&rsquo;re working with them to resolve it. We don&rsquo;t know yet when, or whether, it
+        will come back.
       </p>
 
       <h2>Do I need any other accounts or subscriptions?</h2>
       <p>
-        No. The services available today &mdash; the RT&Eacute;&nbsp;/&nbsp;BBC&nbsp;/&nbsp;CBC
+        Only Google Drive, if you want editions on a Kindle Scribe. The services available today &mdash; the RT&Eacute;&nbsp;/&nbsp;BBC&nbsp;/&nbsp;CBC
         news digest, the daily write-in crossword, chess puzzles, Kanji&nbsp;A&nbsp;Day, and the
         Home&nbsp;Assistant briefing &mdash; need no outside accounts or logins.
       </p>

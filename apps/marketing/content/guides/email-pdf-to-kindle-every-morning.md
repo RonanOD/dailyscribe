@@ -2,7 +2,7 @@
 slug: email-pdf-to-kindle-every-morning
 title: How to automatically email a PDF to your Kindle every morning
 description: Kindle's Send-to-Kindle email works well but can't be scheduled. Here are the ways to send a PDF on a daily timer, and the trade-offs of each.
-updated: 2026-09-08
+updated: 2026-12-30
 order: 4
 ---
 
@@ -38,15 +38,15 @@ platform's modules can produce, and richer layouts are hard.
 - **Size limits.** Send-to-Kindle rejects oversized attachments; keep a daily PDF
   lean — compress images, cap article counts.
 - **One sender, many messages.** Automating high volume from a single address can run
-  into throttling.
+  into throttling. It happened to us: Amazon suspended Daily Scribe's address in December
+  2026.
 
 ## What Daily Scribe does
 
 Daily Scribe is the purpose-built option. You pick sections — news, a crossword, Kanji
 practice, a Home Assistant briefing — set a delivery time and time zone, and it
-renders and emails one PDF every morning from a single verified address you whitelist
-once. Delivery is idempotent, so you get exactly one edition a day, and bounces are
-handled automatically.
+renders one PDF every morning and saves it to your Google Drive, ready to import on your
+Kindle Scribe, or emails it to your normal inbox. You get exactly one edition a day.
 
 ## See also
 

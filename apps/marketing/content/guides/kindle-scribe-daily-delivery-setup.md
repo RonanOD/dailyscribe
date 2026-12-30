@@ -1,44 +1,48 @@
 ---
 slug: kindle-scribe-daily-delivery-setup
 title: "Kindle Scribe daily delivery: a setup guide"
-description: A step-by-step guide to receiving a personalised daily edition on your Kindle Scribe — the one Amazon setting to change, and how the whole flow fits together.
-updated: 2026-09-08
+description: A step-by-step guide to getting a personalised daily edition onto your Kindle Scribe through Google Drive, and how the whole flow fits together.
+updated: 2026-12-30
 order: 5
 ---
 
 ## What "daily delivery" means here
 
 A single PDF — your choice of news, a puzzle, a study page, a home summary — built
-fresh and emailed to your Kindle Scribe every morning at a time you set. You read it
-with the pen, and for some sections you can write your answers on the page, mail it
+fresh every morning at a time you set, and saved to your Google Drive for your Kindle
+Scribe to import. You read it with the pen, and for some sections you can write your answers on the page, mail it
 back, and have it marked.
 
-## Step 1 — find your Send-to-Kindle address
+## Step 1: sign up and choose Google Drive
 
-On a computer, open Amazon **Content & Devices → Preferences → Personal Document
-Settings**. Each Kindle you own has its own `name@kindle.com` address listed there.
-Note the one for your Scribe.
+[Sign up for Daily Scribe](https://my.dailyscribe.ca/start?ref=guide-kindle-scribe-daily-delivery-setup)
+and choose **Google Drive** when it asks where your edition should go. Google asks for
+your permission at the end of sign-up. Daily Scribe can only see the files it creates,
+nothing else in your Drive.
 
-## Step 2 — approve the sender
+Already signed up? Open the **Delivery** tab on your dashboard and choose **Connect
+Google Drive**.
 
-On the same page, under **Approved Personal Document E-mail List**, add the address
-your editions will come from. For Daily Scribe that is `my@dailyscribe.ca`. This is
-the step people miss: Amazon silently discards documents from any address not on this
-list, with no error message.
+## Step 2: connect Google Drive on your Scribe
 
-You only ever add this one address, and it is the same for every Daily Scribe section.
+On your Kindle Scribe, connect the same Google account. You only do this once. Other
+Kindles may not have this option. If yours doesn't, you can read your editions in Drive on
+another device, or have them emailed to your normal inbox.
 
-## Step 3 — choose your sections and time
+## Step 3: choose your sections and time
 
 In the Daily Scribe dashboard, turn on the sections you want, set your delivery time
 and time zone, and — for sections that need it, such as a Home Assistant summary — add
 any credentials. Those are encrypted at rest and used only to build your own edition.
 
-## Step 4 — get your first edition
+## Step 4: import your edition
 
-Your next edition arrives at the time you chose. It shows up in your Scribe library
-like any personal document, synced to your other Kindles too. Open it, read it, write
-on it.
+Your next edition is saved at the time you chose. On your Scribe, open Google Drive, then
+the **1 Daily Scribe** folder, and import the latest edition. Open it, read it, write on
+it. The Scribe doesn't import new files by itself, so this is a daily step.
+
+Editions older than 7 days are moved to your Drive's bin. Anything you've already imported
+stays on your Scribe.
 
 ## The return path
 
@@ -49,9 +53,10 @@ progress. Nothing to install on the device.
 
 ## If an edition doesn't arrive
 
-- Re-check the approved-sender list for a typo.
-- Look under your Kindle's **Docs** filter, not just **Books**.
-- Very large attachments can be rejected — keep image-heavy sections modest.
+- Refresh the folder on your Scribe.
+- Check you're in **1 Daily Scribe**, not the "Kindle Scribe" folder your device makes.
+- Check that your dashboard's **Delivery** tab still says Google Drive is connected, and
+  that your sections are switched on.
 
 ## See also
 
