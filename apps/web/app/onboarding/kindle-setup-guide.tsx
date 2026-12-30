@@ -83,7 +83,7 @@ function AmazonTableMock({
   );
 }
 
-export function KindleSetupGuide() {
+export function KindleSetupGuide({ paused = false }: { paused?: boolean }) {
   const [host, setHost] = useState(DEFAULT_HOST);
 
   // Remember the choice per browser (best-effort — private windows etc. throw).
@@ -156,6 +156,14 @@ export function KindleSetupGuide() {
         <em>Send-to-Kindle E-Mail Settings</em>. Copy the email address that we can send your Daily
         Scribe to and paste it into the text box below.
       </p>
+      {paused && (
+        <p>
+          <strong>
+            We are currently unable to send Daily Scribe PDFs by email directly to your Scribe and are working with
+            Amazon to resolve the issue.
+          </strong>
+        </p>
+      )}
 
       <AmazonTableMock
         title="Send-to-Kindle E-Mail Settings"

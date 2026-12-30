@@ -57,6 +57,14 @@ describe("Kindle pause banners", () => {
     expect(shown.indexOf("Google Drive")).toBeLessThan(shown.indexOf("Delivery email"));
   });
 
+  it("warns in the dashboard's Kindle guide only while paused", () => {
+    const form = (kindlePaused: boolean) =>
+      text(renderToStaticMarkup(h(DashboardForm, { cbc: null, kindlePaused } as Parameters<typeof DashboardForm>[0])));
+    const warning = /paste it into the text box below\.We are currently unable to send Daily Scribe PDFs by email/;
+    expect(form(true)).toMatch(warning);
+    expect(form(false)).not.toContain("currently unable");
+  });
+
   it("shows on the first sign-up step only while paused", () => {
     const flow = (kindlePaused: boolean) =>
       text(renderToStaticMarkup(h(OnboardingFlow, { email: "a@b.co", services: [], kindlePaused })));

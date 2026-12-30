@@ -822,7 +822,7 @@ export function DashboardForm({
         <section className="section">
           <h2>Delivery setup</h2>
           {drive && <DriveDelivery {...drive} />}
-          <KindleSetupGuide />
+          <KindleSetupGuide paused={kindlePaused} />
           <div className="field">
             <label htmlFor="global-kindle-email">Delivery email</label>
             <input
