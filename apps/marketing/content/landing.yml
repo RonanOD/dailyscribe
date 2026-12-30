@@ -2,8 +2,8 @@ dateline: Morning Edition
 hero_heading: Your morning edition, for your Kindle Scribe. Free!
 hero_subheading: Daily Scribe binds the news, your own RSS feeds and Substacks,
   a fresh write-in crossword, chess puzzles, a classic novel ten minutes at a
-  time, Kanji practice, and your Home Assistant briefing into one polished PDF and delivers it to your Kindle — or
-  just your inbox — before you've poured your coffee. Write your answers back by
+  time, Kanji practice, and your Home Assistant briefing into one polished PDF, ready in your Google Drive
+  or your inbox before you've poured your coffee. Write your answers back by
   hand and it marks them. All for free!
 hero_image: /uploads/hero.png
 hero_image_alt: Illustration of a tablet, stylus, and a steaming cup of coffee
@@ -41,8 +41,8 @@ how_it_works:
       arrive with your morning.
   - numeral: III
     title: It arrives before your coffee does
-    body: Emailed straight to your Kindle Scribe, another e-reader, or just the
-      inbox you already check.
+    body: Saved to your Google Drive, where your Kindle Scribe can import it with a
+      tap, or emailed to another e-reader or the inbox you already check.
 sample_edition:
   kicker: See for yourself
   heading: A real edition, start to finish.
@@ -54,8 +54,8 @@ sample_edition:
   file: /uploads/daily-scribe-sample-digest.pdf
 get_started:
   heading: Start your edition
-  body: Sign up, pick your sections, and approve one sender address on your
-    Kindle. Your first edition can arrive tomorrow morning.
+  body: Sign up, pick your sections, and connect Google Drive or use your email
+    address. Your first edition can arrive tomorrow morning.
   button_label: Start your edition
   note: Free. Sign in with email, Google or GitHub.
 features:
