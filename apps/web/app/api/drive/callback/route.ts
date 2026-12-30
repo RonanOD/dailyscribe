@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ensureDriveFolder, exchangeDriveCode, storeDriveToken } from "@/lib/google-drive";
-import { canUseDrive, requireUserId } from "@/lib/session";
+import { requireUserId } from "@/lib/session";
 
 export const runtime = "nodejs";
 
@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   };
 
   const userId = await requireUserId();
-  if (!userId || !(await canUseDrive())) return NextResponse.redirect(`${origin}/dashboard`);
+  if (!userId) return NextResponse.redirect(`${origin}/dashboard`);
 
   const state = req.cookies.get("drive_state")?.value;
   if (!state || searchParams.get("state") !== state) return finish("failed");

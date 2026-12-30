@@ -172,7 +172,7 @@ interface Props {
   deliveryAlert?: string;
   /** Kindle sends are paused app-wide (kindle-pause.ts in core). */
   kindlePaused?: boolean;
-  /** Google Drive delivery; absent for users who can't use it yet. */
+  /** Google Drive delivery. */
   drive?: { connected: boolean; outcome?: string };
   /** Server-rendered content (e.g. the Kanji check-in status) shown above the
    *  Save button, so the button stays the last element on the page. */
@@ -213,7 +213,7 @@ export function DashboardForm({
   configured,
   deliveryAlert,
   kindlePaused = false,
-  drive,
+  drive = { connected: false },
   afterFields,
 }: Props) {
   const router = useRouter();
@@ -803,7 +803,7 @@ export function DashboardForm({
     <>
       <TabNav tabs={tabs} active={activeTab} onChange={setTab} />
 
-      {kindlePaused && !drive?.connected && (
+      {kindlePaused && !drive.connected && (
         <KindlePausedBanner
           savedEmail={baseKindle}
           onDeliveryTab={activeTab === "delivery"}
@@ -821,8 +821,9 @@ export function DashboardForm({
       <div hidden={activeTab !== "delivery"}>
         <section className="section">
           <h2>Delivery setup</h2>
-          {drive && <DriveDelivery {...drive} />}
-          <KindleSetupGuide paused={kindlePaused} />
+          <DriveDelivery {...drive} />
+          <h3>Kindle or other email</h3>
+          <KindleSetupGuide paused={kindlePaused} offerDrive={!drive.connected} />
           <div className="field">
             <label htmlFor="global-kindle-email">Delivery email</label>
             <input
@@ -833,7 +834,7 @@ export function DashboardForm({
               placeholder="you@kindle.com"
             />
             <p className="hint">
-              {drive?.connected
+              {drive.connected
                 ? "Not used while Google Drive is connected. Editions come here again if you disconnect it."
                 : "Your Send-to-Kindle address, or any inbox if you'd rather read it elsewhere."}
             </p>

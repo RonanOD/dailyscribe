@@ -113,7 +113,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           Drive access is used to create a folder for your editions, save them
-          in it as PDFs, and replace an edition if it is sent again on the same day.
+          in it as PDFs, replace an edition if it is sent again on the same day, and move
+          editions older than 7 days from that folder to your Drive&rsquo;s bin.
         </li>
       </ul>
       <p>
@@ -137,8 +138,8 @@ export default function PrivacyPage() {
       <ul>
         <li>
           <strong>Disconnect Google Drive</strong> on your dashboard at any time. The stored token
-          is deleted and Daily Scribe asks Google to cancel its access. Editions already saved stay
-          in your Drive, and are yours to keep or delete.
+          is deleted and Daily Scribe asks Google to cancel its access. Editions still
+          in your Drive stay there, and are yours to keep or delete.
         </li>
         <li>
           <strong>Delete your account</strong> on your dashboard, or by email, to delete your

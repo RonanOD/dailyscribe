@@ -20,8 +20,8 @@ import { runSubscription } from "./runner";
 
 const pdf = { filename: "edition.pdf", contentType: "application/pdf", bytes: Buffer.from("%PDF-1.3 fake") };
 const calls: { method: string; url: URL; body: string }[] = [];
-/** Google, faked: `existing` holds the ids files.list returns for the folder and the file. */
-function google(existing: { folder?: string; file?: string } = {}, token: { status?: number; body?: object } = {}) {
+/** Google, faked: `existing` holds the ids files.list returns for the folder, the file and old editions. */
+function google(existing: { folder?: string; file?: string; old?: string[]; oldFails?: boolean } = {}, token: { status?: number; body?: object } = {}) {
   vi.stubGlobal("fetch", async (input: string, init: RequestInit = {}) => {
     const url = new URL(input);
     const body = init.body instanceof Uint8Array ? Buffer.from(init.body).toString() : String(init.body ?? "");
@@ -30,7 +30,12 @@ function google(existing: { folder?: string; file?: string } = {}, token: { stat
       return Response.json(token.body ?? { access_token: "at" }, { status: token.status ?? 200 });
     }
     if (!init.method) {
-      const id = url.searchParams.get("q")!.includes("in parents") ? existing.file : existing.folder;
+      const q = url.searchParams.get("q")!;
+      if (q.includes("createdTime <")) {
+        if (existing.oldFails) return Response.json({}, { status: 500 });
+        return Response.json({ files: (existing.old ?? []).map((id) => ({ id })) });
+      }
+      const id = q.includes("in parents") ? existing.file : existing.folder;
       return Response.json({ files: id ? [{ id }] : [] });
     }
     return Response.json({ id: "new-id" });
@@ -82,6 +87,29 @@ describe("saveToDrive", () => {
     await saveToDrive("rt", [pdf]);
     const writes = calls.filter((c) => c.url.hostname === "www.googleapis.com" && c.method !== "GET");
     expect(writes.map((c) => [c.method, c.url.pathname])).toEqual([["PATCH", "/upload/drive/v3/files/e1"]]);
+  });
+
+  it("bins editions over 7 days old, after saving the new one", async () => {
+    google({ folder: "f1", old: ["o1", "o2"] });
+    await saveToDrive("rt", [pdf], new Date("2027-01-10T12:00:00Z"));
+    const list = calls.find((c) => c.url.searchParams.get("q")?.includes("createdTime <"))!;
+    expect(list.url.searchParams.get("q")).toContain("'f1' in parents");
+    expect(list.url.searchParams.get("q")).toContain("createdTime < '2027-01-03T12:00:00'");
+    const writes = calls.filter((c) => c.url.hostname === "www.googleapis.com" && c.method !== "GET");
+    expect(writes.map((c) => [c.method, c.url.pathname])).toEqual([
+      ["POST", "/upload/drive/v3/files"],
+      ["PATCH", "/drive/v3/files/o1"],
+      ["PATCH", "/drive/v3/files/o2"],
+    ]);
+    expect(JSON.parse(writes[1].body)).toEqual({ trashed: true });
+  });
+
+  it("still counts the edition as saved when the tidy-up fails", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    google({ folder: "f1", oldFails: true });
+    await expect(saveToDrive("rt", [pdf])).resolves.toBeUndefined();
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
   });
 
   it("asks for a reconnect when access was revoked", async () => {

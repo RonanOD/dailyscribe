@@ -21,7 +21,6 @@ import {
 } from "@dailyscribe/core";
 import { auth, signIn, signOut } from "@/auth";
 import { DRIVE_PROVIDER } from "@/lib/google-drive";
-import { canUseDrive } from "@/lib/session";
 import { BUY_ME_A_COFFEE_URL } from "@/lib/site";
 import { AccountActions } from "./account-actions";
 import { DashboardForm } from "./dashboard-form";
@@ -133,10 +132,7 @@ export default async function DashboardPage({
   const disabledSub = allSubs.find((s) => s.disabledReason) ?? null;
   const secretDocs = await userSecrets.find({ userId }).toArray();
   const driveConnected = secretDocs.some((d) => d.provider === DRIVE_PROVIDER);
-  const drive =
-    driveConnected || (await canUseDrive())
-      ? { connected: driveConnected, outcome: (await searchParams).drive }
-      : undefined;
+  const drive = { connected: driveConnected, outcome: (await searchParams).drive };
   const haDoc = secretDocs.find((d) => d.provider === "ha");
   let haUrl: string | undefined = undefined;
   if (haDoc) {

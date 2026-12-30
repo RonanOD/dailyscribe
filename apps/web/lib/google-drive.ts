@@ -15,6 +15,8 @@ const FOLDER_NAME = "1 Daily Scribe";
 const FOLDER_TAG = { key: "dailyscribe", value: "editions" };
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 const TIMEOUT_MS = 20_000;
+/** Editions older than this go to the Drive bin, so the folder stays short. The dashboard and privacy policy say 7. */
+export const DRIVE_KEEP_DAYS = 7;
 
 /** Matched by isPermanentFailure in core: no retry can fix a revoked grant. */
 export const DRIVE_RECONNECT_ERROR = "Google Drive is no longer connected. Reconnect it on your dashboard.";
@@ -146,11 +148,38 @@ async function uploadAsset(accessToken: string, folderId: string, asset: Asset):
   });
 }
 
-/** Save an edition's files to the reader's Drive. */
-export async function saveToDrive(refreshToken: string, assets: Asset[]): Promise<void> {
+/**
+ * Move old editions from our folder to the Drive bin, where Google keeps them
+ * another 30 days. `drive.file` means the list only ever holds files we made,
+ * and one the reader has moved out of the folder is left alone.
+ */
+async function binOldEditions(accessToken: string, folderId: string, now: Date): Promise<void> {
+  const cutoff = new Date(now.getTime() - DRIVE_KEEP_DAYS * 24 * 60 * 60 * 1000).toISOString().slice(0, 19);
+  const params = new URLSearchParams({
+    q: `'${folderId}' in parents and mimeType = 'application/pdf' and createdTime < '${cutoff}' and trashed = false`,
+    fields: "files(id)",
+    orderBy: "createdTime",
+    pageSize: "20", // any backlog clears over the next few editions
+  });
+  const { files } = (await driveFetch(accessToken, `${FILES}?${params}`)) as { files?: { id: string }[] };
+  for (const { id } of files ?? []) {
+    await driveFetch(accessToken, `${FILES}/${id}?fields=id`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ trashed: true }),
+    });
+  }
+}
+
+/** Save an edition's files to the reader's Drive, then clear out old ones. */
+export async function saveToDrive(refreshToken: string, assets: Asset[], now = new Date()): Promise<void> {
   const accessToken = await accessTokenFor(refreshToken);
   const folderId = await ensureDriveFolder(accessToken);
   for (const asset of assets) await uploadAsset(accessToken, folderId, asset);
+  // The edition is saved by now: a failed tidy-up mustn't report it as failed (and so send it again).
+  await binOldEditions(accessToken, folderId, now).catch((err) =>
+    console.error("tidying old Drive editions failed:", err instanceof Error ? err.message : err),
+  );
 }
 
 /** Web address of the reader's editions folder, or null if Drive isn't connected. */

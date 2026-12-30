@@ -83,7 +83,15 @@ function AmazonTableMock({
   );
 }
 
-export function KindleSetupGuide({ paused = false }: { paused?: boolean }) {
+export function KindleSetupGuide({
+  paused = false,
+  offerDrive = false,
+}: {
+  /** Kindle sends are paused app-wide: warn beside the address step. */
+  paused?: boolean;
+  /** Point to Google Drive in that warning (not needed once it's connected). */
+  offerDrive?: boolean;
+}) {
   const [host, setHost] = useState(DEFAULT_HOST);
 
   // Remember the choice per browser (best-effort — private windows etc. throw).
@@ -162,6 +170,7 @@ export function KindleSetupGuide({ paused = false }: { paused?: boolean }) {
             We are currently unable to send Daily Scribe PDFs by email directly to your Scribe and are working with
             Amazon to resolve the issue.
           </strong>
+          {offerDrive && " Connect Google Drive at the top of this page to get your editions in the meantime."}
         </p>
       )}
 

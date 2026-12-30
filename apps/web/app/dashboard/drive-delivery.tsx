@@ -45,6 +45,10 @@ export function DriveDelivery({ connected, outcome }: { connected: boolean; outc
             and tap Import. This isn&apos;t the &ldquo;Kindle Scribe&rdquo; folder, which your Scribe makes itself. You
             can rename or move ours.
           </p>
+          <p className="hint">
+            <strong>Editions older than 7 days are moved to your Drive&apos;s bin</strong>, to keep the folder tidy.
+            To keep one, move it to another folder.
+          </p>
           <button type="button" className="button button--secondary" onClick={disconnect} disabled={busy}>
             {busy ? "Disconnecting…" : "Disconnect Google Drive"}
           </button>
@@ -54,6 +58,10 @@ export function DriveDelivery({ connected, outcome }: { connected: boolean; outc
           <p className="hint">
             Have editions saved to a folder in your Google Drive instead of emailed, then import them on your
             Kindle Scribe. Daily Scribe can only see files it creates. Save any changes on this page first.
+          </p>
+          <p className="hint">
+            <strong>Editions older than 7 days are moved to your Drive&apos;s bin</strong>, to keep the folder tidy.
+            To keep one, move it to another folder.
           </p>
           <a className="button button--secondary" href="/api/drive/connect">
             Connect Google Drive

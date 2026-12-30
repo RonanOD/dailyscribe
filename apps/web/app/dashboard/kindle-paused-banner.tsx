@@ -16,18 +16,17 @@ export function KindlePausedBanner({
     <div className="alert" role="alert">
       <strong>Kindle deliveries are paused.</strong> Amazon has suspended Daily Scribe from Send to Kindle, so
       editions aren&apos;t reaching any Kindle right now. Your settings are safe. To keep getting your editions,
-      change your delivery email{" "}
+      connect Google Drive or change your delivery email to your normal inbox,{" "}
       {onDeliveryTab ? (
-        "below"
+        "both below"
       ) : (
         <>
-          on the{" "}
+          both on the{" "}
           <button type="button" className="alert-link" onClick={openDeliveryTab}>
             Delivery tab
           </button>
         </>
-      )}{" "}
-      to your normal inbox.
+      )}.
     </div>
   );
 }

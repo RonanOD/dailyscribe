@@ -18,8 +18,8 @@ const banner = (savedEmail: string, onDeliveryTab: boolean) =>
 
 describe("Kindle pause banners", () => {
   it("shows on the dashboard only for a saved Kindle address", () => {
-    expect(banner("Reader_aB1@Kindle.com", true)).toContain("change your delivery email below to your normal inbox.");
-    expect(banner("reader@free.kindle.com", false)).toContain("delivery email on the Delivery tab to your normal inbox.");
+    expect(banner("Reader_aB1@Kindle.com", true)).toContain("connect Google Drive or change your delivery email to your normal inbox, both below.");
+    expect(banner("reader@free.kindle.com", false)).toContain("normal inbox, both on the Delivery tab.");
     expect(banner("reader@example.com", true)).toBe("");
     expect(banner("", true)).toBe("");
   });
@@ -41,15 +41,14 @@ describe("Kindle pause banners", () => {
     expect(html).toContain('value="06:30"');
   });
 
-  it("hides the pause banner once Google Drive is connected, and shows Drive only when offered", () => {
+  it("offers Google Drive to everyone, and hides the pause banner once it is connected", () => {
     const form = (drive?: { connected: boolean }) => {
       const cbc = { config: { kindleEmail: "reader@kindle.com" }, enabled: true };
       return text(renderToStaticMarkup(h(DashboardForm, { cbc, kindlePaused: true, drive } as Parameters<typeof DashboardForm>[0])));
     };
     expect(form()).toContain("Kindle deliveries are paused.");
-    expect(form()).not.toContain("Google Drive");
-    expect(form({ connected: false })).toContain("Connect Google Drive");
-    expect(form({ connected: false })).toContain("Kindle deliveries are paused.");
+    expect(form()).toContain("Connect Google Drive at the top of this page");
+    expect(form({ connected: true })).not.toContain("at the top of this page");
     expect(form({ connected: true })).toContain("Disconnect Google Drive");
     expect(form({ connected: true })).not.toContain("Kindle deliveries are paused.");
     // Drive comes first, ahead of the Kindle address.
@@ -70,5 +69,9 @@ describe("Kindle pause banners", () => {
       text(renderToStaticMarkup(h(OnboardingFlow, { email: "a@b.co", services: [], kindlePaused })));
     expect(flow(true)).toContain("Kindle delivery is paused right now.");
     expect(flow(false)).not.toContain("paused");
+    // Google Drive is the default while Kindle can't be chosen.
+    expect(flow(true)).toContain("My Kindle (paused)");
+    expect(flow(true)).toContain("Google will ask you to allow this");
+    expect(flow(false)).toContain("Send a test page to my Kindle");
   });
 });

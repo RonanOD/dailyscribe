@@ -57,8 +57,9 @@ export function OnboardingFlow({
 
   const [step, setStep] = useState(0);
 
-  // Step 1 — where editions go: a Kindle (guide + test send) or any inbox
-  const [destination, setDestination] = useState<"kindle" | "email">("kindle");
+  // Step 1 — where editions go: Google Drive (connected after the last step, since
+  // Google's consent screen leaves this page), a Kindle (guide + test send) or any inbox
+  const [destination, setDestination] = useState<"drive" | "kindle" | "email">(kindlePaused ? "drive" : "kindle");
   const [inboxEmail, setInboxEmail] = useState(email);
   const [kindleEmail, setKindleEmail] = useState("");
   const [testState, setTestState] = useState<TestState>("idle");
@@ -89,10 +90,11 @@ export function OnboardingFlow({
   );
 
   const test: TestState = kindleEmail.trim() === testedEmail ? testState : "idle";
-  // A plain inbox needs no sender approval, so there's nothing to test.
+  // An inbox needs no sender approval, so there's nothing to test. Drive keeps the
+  // sign-in address, where editions go if the reader doesn't finish connecting.
   const step1Ok =
-    destination === "email" ? EMAIL_SHAPED.test(inboxEmail.trim()) : test === "confirmed" || test === "skipped";
-  const deliveryEmail = destination === "email" ? inboxEmail.trim() : kindleEmail.trim();
+    destination === "kindle" ? test === "confirmed" || test === "skipped" : EMAIL_SHAPED.test(inboxEmail.trim());
+  const deliveryEmail = destination === "kindle" ? kindleEmail.trim() : inboxEmail.trim();
   const step2Ok = selected.size > 0 && (!needsHa || (haUrl.trim() !== "" && haToken.trim() !== ""));
 
   function toggleService(id: string) {
@@ -151,7 +153,8 @@ export function OnboardingFlow({
       }
 
       await postJson("/api/onboarding/complete", {});
-      router.replace("/dashboard");
+      if (destination === "drive") window.location.assign("/api/drive/connect");
+      else router.replace("/dashboard");
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
       setBusy(false);
@@ -174,24 +177,34 @@ export function OnboardingFlow({
           {kindlePaused && (
             <div className="alert" role="alert">
               <strong>Kindle delivery is paused right now.</strong> Amazon has suspended Daily Scribe from Send to
-              Kindle. You can still sign up and get your editions as a PDF in your normal inbox, then switch to
-              your Kindle if deliveries resume.
+              Kindle. You can still sign up: have your editions saved to Google Drive, which a Kindle Scribe can
+              import from, or sent to your normal inbox.
             </div>
           )}
           {email && <p className="hint">Signed in as {email}.</p>}
           <p className="hint">
-            Daily Scribe is built for the Kindle Scribe, but every edition is just a PDF attached to an
-            email, so any inbox works too.
+            Daily Scribe is built for the Kindle Scribe, but every edition is just a PDF, so you can read it
+            anywhere.
           </p>
           <div className="delivery-choice" role="radiogroup" aria-label="Where to deliver">
             <label className="check">
               <input
                 type="radio"
                 name="onboard-destination"
+                checked={destination === "drive"}
+                onChange={() => setDestination("drive")}
+              />
+              Google Drive
+            </label>
+            <label className="check">
+              <input
+                type="radio"
+                name="onboard-destination"
                 checked={destination === "kindle"}
                 onChange={() => setDestination("kindle")}
+                disabled={kindlePaused}
               />
-              My Kindle
+              My Kindle{kindlePaused && " (paused)"}
             </label>
             <label className="check">
               <input
@@ -204,7 +217,15 @@ export function OnboardingFlow({
             </label>
           </div>
 
-          {destination === "email" ? (
+          {destination === "drive" ? (
+            <p className="hint">
+              Each edition is saved to a &ldquo;1 Daily Scribe&rdquo; folder in your Google Drive. On a Kindle
+              Scribe, open Google Drive, find the latest edition and tap Import. Editions older than 7 days are
+              moved to your Drive&apos;s bin, to keep the folder tidy. After the last step, Google will
+              ask you to allow this. Daily Scribe can only see the files it creates. If you don&apos;t allow it,
+              your editions go to {inboxEmail.trim() || "your email"} instead.
+            </p>
+          ) : destination === "email" ? (
             <div className="field">
               <label htmlFor="onboard-inbox-email">Send my edition to</label>
               <input
@@ -216,7 +237,7 @@ export function OnboardingFlow({
               />
               <p className="hint">
                 Your sign-in address, unless you change it. Another e-reader&apos;s send-to address
-                (PocketBook, for example) works here too. You can switch to a Kindle any time under
+                (PocketBook, for example) works here too. You can change this any time under
                 Delivery on your dashboard.
               </p>
             </div>
@@ -423,7 +444,7 @@ export function OnboardingFlow({
           </button>
         ) : (
           <button type="button" className="button" onClick={finish} disabled={busy}>
-            {busy ? "Setting up…" : "Finish"}
+            {busy ? "Setting up…" : destination === "drive" ? "Finish and connect Google Drive" : "Finish"}
           </button>
         )}
       </div>
